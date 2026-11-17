@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Дашборд воронки продаж</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#171e2e; --panel-2:#1e2739; --line:#28324a;
+    --text:#e8edf7; --muted:#8d9ab5; --accent:#5b7cfa; --accent-2:#8b5cf6;
+    --ok:#22c55e; --warn:#f59e0b; --bad:#ef4444;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 15% -10%,#1b2540 0%,var(--bg) 55%) no-repeat,var(--bg);
+    color:var(--text);min-height:100vh;padding:24px 20px 48px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1240px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{
+    width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:0 8px 24px rgba(91,124,250,.35);flex:none
+  }
+  .logo svg{width:24px;height:24px}
+  h1{font-size:22px;font-weight:650;letter-spacing:-.3px}
+  .sub{font-size:13px;color:var(--muted);margin-top:3px}
+  .who{text-align:right;font-size:13px}
+  .who .nm{font-weight:600}
+  .who .em{color:var(--muted);font-size:12px;margin-top:3px}
+
+  .filters{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:16px 18px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-bottom:20px
+  }
+  .field{display:flex;flex-direction:column;gap:7px;min-width:210px}
+  .field label{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.2px}
+  select{
+    background:var(--panel-2);color:var(--text);border:1px solid var(--line);
+    border-radius:10px;padding:10px 12px;font-size:14px;outline:none;cursor:pointer;
+    transition:border-color .15s
+  }
+  select:hover{border-color:#37456b}
+  select:focus{border-color:var(--accent)}
+  .refresh{margin-left:auto;display:flex;align-items:center;gap:10px}
+  button{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:0;
+    border-radius:10px;padding:10px 18px;font-size:14px;font-weight:600;cursor:pointer;
+    transition:transform .12s,box-shadow .15s
+  }
+  button:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(91,124,250,.35)}
+  button:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:20px}
+  .kpi{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;
+    position:relative;overflow:hidden
+  }
+  .kpi::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--accent)}
+  .kpi.k2::after{background:var(--ok)}
+  .kpi.k3::after{background:var(--accent-2)}
+  .kpi.k4::after{background:var(--warn)}
+  .kpi .lbl{font-size:12.5px;color:var(--muted);font-weight:500}
+  .kpi .val{font-size:26px;font-weight:700;margin-top:8px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .kpi .hint{font-size:11.5px;color:#6c7a99;margin-top:6px}
+
+  .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:20px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card h2{font-size:15px;font-weight:600;margin-bottom:18px;display:flex;align-items:center;gap:9px}
+  .card h2 .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+
+  .bars{display:flex;flex-direction:column;gap:11px}
+  .bar-row{display:grid;grid-template-columns:minmax(120px,180px) 1fr auto;gap:12px;align-items:center;font-size:13px}
+  .bar-name{color:#c3cde3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bar-track{height:26px;background:#131a28;border-radius:8px;overflow:hidden;position:relative}
+  .bar-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s ease}
+  .bar-val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:#c3cde3}
+  .bar-val b{color:var(--text);font-weight:600}
+
+  .donut-wrap{display:flex;justify-content:center;padding:4px 0 12px}
+  .legend{display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+  .legend div{display:flex;align-items:center;gap:9px;justify-content:space-between}
+  .legend .lft{display:flex;align-items:center;gap:8px;min-width:0}
+  .legend .sw{width:10px;height:10px;border-radius:3px;flex:none}
+  .legend .nm{color:#c3cde3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .legend .vl{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:600;padding:0 12px 12px}
+  td{padding:13px 12px;border-top:1px solid var(--line)}
+  tr:hover td{background:#1a2233}
+  .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+  .tag{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:500;background:#232e47;color:#a9b8d9;white-space:nowrap}
+  .tag.ok{background:rgba(34,197,94,.15);color:#6ee7a8}
+  .tag.bad{background:rgba(239,68,68,.15);color:#fca5a5}
+  .muted{color:var(--muted)}
+  .tbl-scroll{overflow-x:auto;margin:0 -20px;padding:0 20px}
+
+  .state{padding:52px 20px;text-align:center;color:var(--muted)}
+  .state .ic{font-size:34px;margin-bottom:12px;opacity:.6}
+  .state h3{font-size:15px;color:#c3cde3;font-weight:600;margin-bottom:8px}
+  .state p{font-size:13px;max-width:460px;margin:0 auto;line-height:1.6}
+
+  .err{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);color:#fca5a5;
+       border-radius:12px;padding:16px 18px;font-size:13.5px;margin-bottom:18px;line-height:1.6}
+  .banner{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);color:#fcd34d;
+          border-radius:12px;padding:14px 18px;font-size:13px;margin-bottom:18px;line-height:1.6}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);
+        border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .skeleton{background:linear-gradient(90deg,#1b2334 25%,#222c42 50%,#1b2334 75%);
+            background-size:200% 100%;animation:sk 1.3s infinite;border-radius:8px}
+  @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  footer{margin-top:28px;text-align:center;font-size:12px;color:#5d6a87}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Дашборд воронки продаж</h1>
+        <div class="sub">Аналитика по сделкам CRM Битрикс24</div>
+      </div>
+    </div>
+    <div class="who" id="who"></div>
+  </header>
+
+  <div id="alert"></div>
+
+  <div class="filters">
+    <div class="field">
+      <label for="pipeline">Воронка продаж</label>
+      <select id="pipeline"></select>
+    </div>
+    <div class="field">
+      <label for="period">Период создания сделки</label>
+      <select id="period">
+        <option value="7">Последние 7 дней</option>
+        <option value="30" selected>Последние 30 дней</option>
+        <option value="90">Последние 90 дней</option>
+        <option value="365">Последний год</option>
+        <option value="3650">Всё время</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="who-sel">Сотрудник</label>
+      <select id="who-sel"></select>
+    </div>
+    <div class="refresh">
+      <button id="reload">Обновить</button>
+    </div>
+  </div>
+
+  <div id="content">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Открытые сделки</div><div class="val skeleton" style="height:32px;width:60%"></div></div>
+      <div class="kpi k2"><div class="lbl">Выигранные сделки</div><div class="val skeleton" style="height:32px;width:40%"></div></div>
+      <div class="kpi k3"><div class="lbl">Средний чек</div><div class="val skeleton" style="height:32px;width:70%"></div></div>
+      <div class="kpi k4"><div class="lbl">Всего сделок</div><div class="val skeleton" style="height:32px;width:35%"></div></div>
+    </div>
+  </div>
+
+  <footer>Приложение Битрикс24 · VibeCode · данные CRM текущего портала</footer>
+</div>
+
+<script>
+const state = { user:null, pipelines:[], users:[], currency:'RUB', loading:false };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const money = (v, cur) => `${new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Math.round(v||0))} ${cur||state.currency}`;
+const compact = (v) => new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:1}).format(v||0);
+
+async function api(path){
+  const res = await fetch(path, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+  const ct = res.headers.get('content-type') || '';
+  if (!ct.includes('application/json')) {
+    const e = new Error('Требуется вход в приложение');
+    e.status = res.status;
+    throw e;
+  }
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.success === false) {
+    const e = new Error(body.error || `HTTP ${res.status}`);
+    e.status = res.status;
+    throw e;
+  }
+  return body.data;
+}
+
+function relTime(iso){
+  if(!iso) return '—';
+  const d = new Date(iso), now = new Date();
+  const diff = (now - d) / 1000;
+  if (diff < 60) return 'только что';
+  if (diff < 3600) return `${Math.floor(diff/60)} мин назад`;
+  if (diff < 86400) return `${Math.floor(diff/3600)} ч назад`;
+  if (diff < 2592000) return `${Math.floor(diff/86400)} дн назад`;
+  return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'});
+}
+
+function fail(msg){
+  const auth = /вход|401|403/i.test(String(msg));
+  $('alert').innerHTML = auth
+    ? `<div class="banner">Приложение открыто без сессии портала. Откройте его из Битрикс24 — тогда данные загрузятся автоматически.</div>`
+    : `<div class="err"><b>Не удалось получить данные.</b><br>${esc(msg)}</div>`;
+  if (auth) $('content').innerHTML = '';
+}
+
+async function boot(){
+  const d = await api('/api/bootstrap');
+  state.user = d.user || {};
+  state.pipelines = d.pipelines || [];
+  state.users = d.users || [];
+
+  $('who').innerHTML = `<div class="nm">${esc([state.user.name, state.user.lastName].filter(Boolean).join(' ')) || 'Пользователь'}</div>
+                        <div class="em">${esc(state.user.email || '')}</div>`;
+
+  $('pipeline').innerHTML = state.pipelines.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+
+  const me = Number(state.user.id);
+  $('who-sel').innerHTML =
+    `<option value="">Все сотрудники (${state.users.length})</option>` +
+    (state.users.some(u => u.id === me) ? '' : `<option value="${me}">Только я</option>`) +
+    state.users.map(u => `<option value="${u.id}"${u.id===me?' selected':''}>${esc(u.name)}</option>`).join('');
+
+  await load();
+}
+
+async function load(){
+  if(state.loading) return;
+  state.loading = true;
+  $('reload').disabled = true;
+  $('reload').innerHTML = '<span class="spin"></span> Загрузка';
+
+  try{
+    const q = new URLSearchParams({ categoryId: $('pipeline').value || '0', days: $('period').value });
+    if($('who-sel').value) q.set('assignedById', $('who-sel').value);
+
+    const d = await api('/api/dashboard?' + q.toString());
+    state.currency = d.currency || 'RUB';
+    $('alert').innerHTML = d.truncated
+      ? '<div class="banner">Показаны первые 600 сделок воронки — суммы рассчитаны по этой выборке.</div>' : '';
+    render(d);
+  }catch(e){
+    fail(e.message);
+  }finally{
+    state.loading = false;
+    $('reload').disabled = false;
+    $('reload').textContent = 'Обновить';
+  }
+}
+
+function render(d){
+  const k = d.kpi || {};
+  const cur = d.currency || 'RUB';
+  const stages = d.stages || [];
+  const maxSum = Math.max(1, ...stages.map(s => s.sum));
+
+  const kpiHtml = `
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">Открытые сделки</div>
+        <div class="val">${money(k.openSum, cur)}</div>
+        <div class="hint">в работе, без выигранных и проигранных</div>
+      </div>
+      <div class="kpi k2">
+        <div class="lbl">Выигранные сделки</div>
+        <div class="val">${(k.wonCount||0).toLocaleString('ru-RU')}</div>
+        <div class="hint">за выбранный период</div>
+      </div>
+      <div class="kpi k3">
+        <div class="lbl">Средний чек</div>
+        <div class="val">${money(k.avgCheck, cur)}</div>
+        <div class="hint">по всем сделкам периода</div>
+      </div>
+      <div class="kpi k4">
+        <div class="lbl">Всего сделок</div>
+        <div class="val">${(k.totalCount||0).toLocaleString('ru-RU')}</div>
+        <div class="hint">в выборке за период</div>
+      </div>
+    </div>`;
+
+  if(!stages.length){
+    $('content').innerHTML = kpiHtml + `
+      <div class="card">
+        <div class="state">
+          <div class="ic">📊</div>
+          <h3>Сделок за выбранный период нет</h3>
+          <p>В выбранной воронке и под выбранным сотрудником сделок за этот период не найдено.
+             Увеличьте период или выберите другую воронку.</p>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const barsHtml = stages.map(s => `
+    <div class="bar-row">
+      <div class="bar-name" title="${esc(s.stageName)}">${esc(s.stageName)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(2, s.sum/maxSum*100)}%"></div></div>
+      <div class="bar-val">${money(s.sum, cur)} · <b>${s.count}</b> шт.</div>
+    </div>`).join('');
+
+  const palette = ['#5b7cfa','#8b5cf6','#22c55e','#f59e0b','#06b6d4','#ec4899','#84cc16','#f97316'];
+  const segs = stages.filter(s => s.sum > 0);
+  const R = 62, C = 2*Math.PI*R, cx = 80, cy = 80;
+  let offset = 0;
+  const donutTotal = segs.reduce((a,s)=>a+s.sum,0) || 1;
+  const arcs = segs.map((s,i) => {
+    const len = (s.sum / donutTotal) * C;
+    const el = `<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${palette[i%palette.length]}"
+                stroke-width="22" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-offset}"
+                transform="rotate(-90 ${cx} ${cy})" />`;
+    offset += len;
+    return el;
+  }).join('');
+
+  const donutHtml = segs.length ? `
+    <div class="donut-wrap">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#131a28" stroke-width="22"/>
+        ${arcs}
+        <text x="${cx}" y="${cy-4}" text-anchor="middle" fill="#e8edf7" font-size="17" font-weight="700">${compact(donutTotal)}</text>
+        <text x="${cx}" y="${cy+15}" text-anchor="middle" fill="#8d9ab5" font-size="11">${esc(cur)}</text>
+      </svg>
+    </div>
+    <div class="legend">
+      ${segs.slice(0,8).map((s,i)=>`
+        <div>
+          <span class="lft"><span class="sw" style="background:${palette[i%palette.length]}"></span>
+            <span class="nm" title="${esc(s.stageName)}">${esc(s.stageName)}</span></span>
+          <span class="vl">${Math.round(s.sum/donutTotal*100)}%</span>
+        </div>`).join('')}
+    </div>` : '<div class="state"><p>Нет сумм для отображения</p></div>';
+
+  const rows = (d.recent||[]).map(r => {
+    const tag = /выигран|успеш|success/i.test(r.stageName) || r.stageId === 'WON' ? 'ok'
+              : (/проигран|отказ|fail|lose/i.test(r.stageName) || r.stageId === 'LOSE') ? 'bad' : '';
+    return `<tr>
+      <td>${esc(r.title)}</td>
+      <td class="num">${money(r.sum, r.currency || cur)}</td>
+      <td><span class="tag ${tag}">${esc(r.stageName)}</span></td>
+      <td class="muted">${esc(r.assignedName)}</td>
+      <td class="muted" title="${esc(r.createdAt||'')}">${relTime(r.createdAt)}</td>
+    </tr>`;
+  }).join('');
+
+  $('content').innerHTML = kpiHtml + `
+    <div class="grid">
+      <div class="card">
+        <h2><span class="dot"></span>Сумма и количество сделок по стадиям</h2>
+        <div class="bars">${barsHtml}</div>
+      </div>
+      <div class="card">
+        <h2><span class="dot" style="background:var(--accent-2)"></span>Распределение суммы</h2>
+        ${donutHtml}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot" style="background:var(--ok)"></span>Последние сделки
+        <span class="muted" style="font-weight:400;font-size:12.5px">— ${(d.recent||[]).length} из ${k.totalCount||0}</span></h2>
+      <div class="tbl-scroll">
+        <table>
+          <thead><tr>
+            <th>Название</th><th style="text-align:right">Сумма</th>
+            <th>Стадия</th><th>Ответственный</th><th>Создана</th>
+          </tr></thead>
+          <tbody>${rows || '<tr><td colspan="5" class="state">Нет сделок</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+window.addEventListener('load', async () => {
+  try { await boot(); } catch(e){ fail(e.message); }
+});
+
+$('pipeline').addEventListener('change', load);
+$('period').addEventListener('change', load);
+$('who-sel').addEventListener('change', load);
+$('reload').addEventListener('click', load);
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "sales-funnel-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Дашборд воронки продаж для Битрикс24 (VibeCode): аналитика по сделкам CRM",
+  "type": "module",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check server.js"
+  }
+}
