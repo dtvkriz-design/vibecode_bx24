@@ -190,24 +190,64 @@ async function getUsers(session) {
     .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
 }
 
-/** Все сделки воронки, постранично. */
-async function getDeals(session, categoryId, maxDeals = 600) {
-  const out = [];
-  for (let offset = 0; offset < maxDeals; offset += 50) {
-    const res = await apiGet(session, '/deals', {
-      'filter[categoryId]': categoryId,
-      'order[createdAt]': 'desc',
-      limit: 50,
-      offset,
-    });
-    const page = res.data || [];
-    out.push(...page);
-    if (!res.meta || !res.meta.hasMore || page.length === 0) break;
-  }
-  return out;
+/**
+ * Сводка по стадиям через серверную агрегацию.
+ *
+ * Один вызов POST /v1/deals/aggregate с groupBy=stageId возвращает и количество,
+ * и сумму по каждой стадии — без выгрузки сделок в память.
+ */
+async function aggregateByStage(session, filter) {
+  const res = await apiPost(session, '/deals/aggregate', {
+    filter,
+    aggregate: [
+      { field: '*', function: 'count' },
+      { field: 'amount', function: 'sum' },
+    ],
+    groupBy: 'stageId',
+  });
+
+  const data = res.data || {};
+  const groups = data.groups || [];
+  const meta = data.meta || {};
+
+  const mapped = groups.map((g) => ({
+    stageId: g.stageId,
+    count: Number(g.count || 0),
+    sum: Number((g.aggregates && g.aggregates.amount && g.aggregates.amount.sum) || 0),
+  }));
+
+  // data.truncated — про неудачный обход счётчика; meta.truncated — про частичный
+  // агрегат и потолок 5000 строк. Для честной плашки нужен любой из них.
+  return {
+    groups: mapped,
+    truncated: Boolean(data.truncated || meta.truncated),
+    // Путь агрегации: "fanout" = точные счётчики по стадиям без чтения строк.
+    aggregatePath: meta.aggregatePath || null,
+    warnings: meta.warnings || [],
+  };
 }
 
-/** Последние сделки для таблицы. */
+/** Итоги по всей выборке: количество и сумма, без разбивки. */
+async function aggregateTotals(session, filter) {
+  const res = await apiPost(session, '/deals/aggregate', {
+    filter,
+    aggregate: [
+      { field: '*', function: 'count' },
+      { field: 'amount', function: 'sum' },
+    ],
+  });
+
+  const data = res.data || {};
+  const agg = data.aggregates || {};
+  return {
+    count: Number(data.count || 0),
+    sum: Number((agg.amount && agg.amount.sum) || 0),
+    truncated: Boolean(data.truncated),
+    warnings: (data.meta && data.meta.warnings) || [],
+  };
+}
+
+/** Последние сделки для таблицы. Проекция — только нужные поля. */
 async function getRecentDeals(session, filter, limit = RECENT_LIMIT) {
   const res = await apiGet(session, '/deals', {
     filter: JSON.stringify(filter),
@@ -289,52 +329,90 @@ async function handleDashboard(req, res, query) {
   const days = Number.isFinite(daysRaw) && daysRaw > 0 ? Math.min(daysRaw, MAX_DAYS) : 30;
   const assignedById = query.get('assignedById') ? Number(query.get('assignedById')) : null;
 
-  const cacheKey = [employeeId(req) ?? 'anon', categoryId, days, assignedById ?? 'all'].join('|');
+  const { from, to } = periodRange(days);
+
+  // Фильтр строится один раз и уходит на сервер Bitrix24 целиком:
+  // воронка + период + ответственный.
+  const filter = {
+    categoryId,
+    createdAt: { $gte: from, $lte: to },
+  };
+  if (assignedById) filter.assignedById = assignedById;
+
+  // Ключ кэша включает ВСЕ параметры запроса, включая период и ответственного,
+  // иначе смена фильтра отдавала бы данные предыдущего запроса.
+  const cacheKey = [
+    employeeId(req) ?? 'anon',
+    categoryId,
+    days,
+    assignedById ?? 'all',
+  ].join('|');
 
   const result = await cached(cacheKey, async () => {
-    const [stages, deals, recent] = await Promise.all([
+    const [stages, byStage, totals, recent] = await Promise.all([
       getStages(session, categoryId),
-      getDeals(session, categoryId),
-      getRecentDeals(session, { categoryId }),
+      aggregateByStage(session, filter),
+      aggregateTotals(session, filter),
+      getRecentDeals(session, filter),
     ]);
-    return { stages, deals, recent };
+    return { stages, byStage, totals, recent };
   });
 
-  const { stages, deals, recent } = result;
-
-  const cutoff = new Date(Date.now() - days * 86400000);
-  const periodDeals = deals.filter((d) => !d.createdAt || new Date(d.createdAt) >= cutoff);
-  const scoped = assignedById
-    ? periodDeals.filter((d) => Number(d.assignedById) === assignedById)
-    : periodDeals;
+  const { stages, byStage, totals, recent } = result;
 
   const stageById = new Map(stages.map((s) => [s.id, s]));
 
+  // Сводка по стадиям: к каждой стадии из справочника подставляем агрегат.
+  const stageMap = new Map(byStage.groups.map((g) => [g.stageId, g]));
+
   const stagesOut = stages.map((s) => {
-    const list = scoped.filter((d) => d.stageId === s.id);
+    const agg = stageMap.get(s.id);
     return {
-      stageId: s.id, stageName: s.name, color: s.color, semantics: s.semantics,
-      count: list.length,
-      sum: list.reduce((acc, d) => acc + Number(d.amount || 0), 0),
+      stageId: s.id,
+      stageName: s.name,
+      color: s.color,
+      semantics: s.semantics,
+      count: agg ? agg.count : 0,
+      sum: agg ? agg.sum : 0,
     };
   });
 
-  const totalSum = scoped.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+  // Стадии, которых нет в справочнике, но они есть в данных.
+  for (const g of byStage.groups) {
+    if (!stageById.has(g.stageId)) {
+      stagesOut.push({
+        stageId: g.stageId,
+        stageName: g.stageId || '—',
+        color: null,
+        semantics: g.stageId === 'WON' ? 'success' : g.stageId === 'LOSE' ? 'failure' : 'process',
+        count: g.count,
+        sum: g.sum,
+      });
+    }
+  }
+
   const openSum = stagesOut
     .filter((s) => s.semantics !== 'success' && s.semantics !== 'failure')
     .reduce((acc, s) => acc + s.sum, 0);
+
   const wonCount = stagesOut
     .filter((s) => s.semantics === 'success')
     .reduce((acc, s) => acc + s.count, 0);
 
   const kpi = {
-    openSum, wonCount,
-    avgCheck: scoped.length ? totalSum / scoped.length : 0,
-    totalCount: scoped.length,
+    openSum,
+    wonCount,
+    avgCheck: totals.count ? totals.sum / totals.count : 0,
+    totalCount: totals.count,
   };
 
+  // Имена ответственных для таблицы.
   const userMap = new Map();
-  try { for (const u of await getUsers(session)) userMap.set(u.id, u.name); } catch {}
+  try {
+    for (const u of await getUsers(session)) userMap.set(u.id, u.name);
+  } catch {
+    /* имена необязательны */
+  }
 
   const recentOut = recent.map((d) => ({
     id: d.id,
@@ -351,12 +429,16 @@ async function handleDashboard(req, res, query) {
   sendJson(res, 200, {
     success: true,
     data: {
-      categoryId, days,
+      categoryId,
+      days,
+      period: { from, to },
       currency: recentOut.length ? recentOut[0].currency : 'RUB',
       kpi,
       stages: stagesOut,
       recent: recentOut,
-      truncated: deals.length >= 600,
+      // Признак неполноты приходит от самой агрегации, а не от локального лимита.
+      truncated: byStage.truncated || totals.truncated || false,
+      aggregateWarnings: [...new Set([...byStage.warnings, ...totals.warnings])],
       generatedAt: new Date().toISOString(),
     },
   });

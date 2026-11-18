@@ -250,8 +250,20 @@ async function load(){
 
     const d = await api('/api/dashboard?' + q.toString());
     state.currency = d.currency || 'RUB';
-    $('alert').innerHTML = d.truncated
-      ? '<div class="banner">Показаны первые 600 сделок воронки — суммы рассчитаны по этой выборке.</div>' : '';
+
+    // Плашка отражает состояние СЕРВЕРНОЙ агрегации Bitrix24, а не локальный
+    // лимит выборки: truncated = агрегатор обработал не все записи периода.
+    const warns = d.aggregateWarnings || [];
+    if (d.truncated) {
+      $('alert').innerHTML = '<div class="banner">Сводка рассчитана по части записей: '
+        + 'агрегатор Bitrix24 обработал не все сделки периода. Сузьте период или воронку '
+        + 'для точных чисел.</div>';
+    } else if (warns.includes('AGGREGATE_MIXED_CURRENCIES')) {
+      $('alert').innerHTML = '<div class="banner">В выборке есть сделки в разных валютах — '
+        + 'суммы сложены без конвертации. Выберите воронку с одной валютой.</div>';
+    } else {
+      $('alert').innerHTML = '';
+    }
     render(d);
   }catch(e){
     fail(e.message);
