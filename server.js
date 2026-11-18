@@ -1,11 +1,16 @@
 /**
  * Дашборд воронки продаж — backend для Bitrix24 VibeCode.
  *
- * Ноль зависимостей: Node 20 (глобальный fetch + http).
- * Авторизация в VibeCode API:
- *   1) заголовок X-Api-Key входящего запроса (per-user сценарий платформы);
- *   2) заголовок X-Vibe-Authorization -> Authorization (per-user сессия);
- *   3) переменная окружения VIBE_API_KEY (headless-режим).
+ * Модель доступа: приложение работает ОТ ЛИЦА СОТРУДНИКА.
+ *   X-Api-Key        — ключ приложения (vibe_app_…), только из окружения сервера;
+ *   Authorization    — сессия сотрудника (X-Vibe-Authorization от шлюза платформы).
+ * Входящий X-Api-Key от клиента ИГНОРИРУЕТСЯ — иначе любой посетитель мог бы
+ * подставить свой ключ и читать данные чужими правами.
+ *
+ * Без сессии сотрудника приложение не отдаёт данные: сервисного (headless) режима нет.
+ *
+ * Все агрегаты считаются на стороне Bitrix24 через POST /v1/deals/aggregate;
+ * в память попадают только сгруппированные числа и 20 последних сделок для таблицы.
  */
 
 import http from 'node:http';
@@ -16,62 +21,98 @@ import { dirname, join, extname } from 'node:path';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 const API_BASE = process.env.VIBE_API_BASE || 'https://vibecode.bitrix24.tech/v1';
-const ENV_KEY = process.env.VIBE_API_KEY || '';
 
-/* ─────────────────────────── VibeCode API client ─────────────────────────── */
+/** Ключ приложения. Не читается из запроса ни при каких условиях. */
+const APP_KEY = process.env.VIBE_APP_KEY || '';
 
-function authHeaders(req) {
+/** Максимум сделок для таблицы «Последние сделки» — не для расчётов. */
+const RECENT_LIMIT = 20;
+
+/** Предел периода, дней. Защита от абсурдных значений. */
+const MAX_DAYS = 3650;
+
+/* ──────────────────────────── VibeCode API client ──────────────────────────── */
+
+/** Ошибка платформы с кодом — чтобы отличить «нет сессии» от прочих сбоев. */
+class ApiError extends Error {
+  constructor(message, status, code) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
+
+/**
+ * Заголовки для обращения к VibeCode API.
+ *
+ * Ключ приложения берётся ТОЛЬКО из окружения. Сессия сотрудника — только из
+ * заголовка, проставленного шлюзом платформы. Клиент не может повлиять ни на то,
+ * ни на другое.
+ */
+function apiHeaders(employeeSession) {
   const headers = { Accept: 'application/json' };
-  const key = req.headers['x-api-key'] || ENV_KEY;
-  if (key) headers['X-Api-Key'] = key;
-
-  // Платформа передаёт per-user сессию в X-Vibe-Authorization
-  const vibeAuth = req.headers['x-vibe-authorization'];
-  if (vibeAuth) headers['Authorization'] = vibeAuth;
-
+  if (APP_KEY) headers['X-Api-Key'] = APP_KEY;
+  if (employeeSession) headers.Authorization = employeeSession;
   return headers;
 }
 
-async function vibe(req, path, params = {}) {
+/** Сессия сотрудника, проставленная шлюзом. Пустая строка, если её нет. */
+function employeeSession(req) {
+  return req.headers['x-vibe-authorization'] || '';
+}
+
+/** ID сотрудника от шлюза. По нему определяется, опознан ли посетитель. */
+function employeeId(req) {
+  const raw = req.headers['x-vibe-user-id'];
+  return raw && /^\d+$/.test(String(raw)) ? Number(raw) : null;
+}
+
+async function apiGet(session, path, params = {}) {
   const url = new URL(API_BASE + path);
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
   }
 
-  const res = await fetch(url, { headers: authHeaders(req) });
+  let res;
+  try {
+    res = await fetch(url, { headers: apiHeaders(session) });
+  } catch (err) {
+    throw new ApiError('Платформа VibeCode недоступна', 502, 'UPSTREAM_UNREACHABLE');
+  }
+
   const body = await res.json().catch(() => null);
 
   if (!res.ok || (body && body.success === false)) {
-    const err = new Error(
-      (body && body.error && body.error.message) || `VibeCode API ${res.status}`
-    );
-    err.status = res.status;
-    err.code = body && body.error && body.error.code;
-    throw err;
+    const e = (body && body.error) || {};
+    throw new ApiError(e.message || `VibeCode API ${res.status}`, res.status, e.code || null);
   }
   return body || {};
 }
 
-/* ─────────────────────────────── Доменные утилиты ───────────────────────── */
-
-/** Сумма сделки приходит в формате money: "150000|RUB" либо числом. */
-function money(value) {
-  if (value === null || value === undefined) return 0;
-  if (typeof value === 'number') return value;
-  const raw = String(value).split('|')[0].replace(/\s|\u00a0/g, '').replace(',', '.');
-  const n = Number.parseFloat(raw);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function currencyOf(deal) {
-  if (deal.currency) return deal.currency;
-  if (typeof deal.amount === 'string' && deal.amount.includes('|')) {
-    return deal.amount.split('|')[1];
+async function apiPost(session, path, payload) {
+  let res;
+  try {
+    res = await fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { ...apiHeaders(session), 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    throw new ApiError('Платформа VibeCode недоступна', 502, 'UPSTREAM_UNREACHABLE');
   }
-  return 'RUB';
+
+  const body = await res.json().catch(() => null);
+
+  if (!res.ok || (body && body.success === false)) {
+    const e = (body && body.error) || {};
+    throw new ApiError(e.message || `VibeCode API ${res.status}`, res.status, e.code || null);
+  }
+  return body || {};
 }
 
-/** Стадия выиграна / проиграна / в процессе. */
+/* ──────────────────────────────── Доменные утилиты ─────────────────────────── */
+
+/** Семантика стадии: process / success / failure. */
 function stageSemantics(stage) {
   const sem = (stage.extra && stage.extra.SEMANTICS) || stage.semantics || null;
   if (sem) return String(sem).toLowerCase();
@@ -80,7 +121,14 @@ function stageSemantics(stage) {
   return 'process';
 }
 
-/* ──────────────────────────────── Саммари данных ─────────────────────────── */
+/** Границы периода в ISO 8601. Верхняя — «сейчас». */
+function periodRange(days) {
+  const now = new Date();
+  const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  return { from: from.toISOString(), to: now.toISOString() };
+}
+
+/* ────────────────────────────────── Кэш ────────────────────────────────────── */
 
 const cache = new Map();
 const CACHE_TTL = 60_000;
@@ -93,9 +141,11 @@ async function cached(key, produce) {
   return value;
 }
 
-/** Воронки сделок. Пустой ответ -> основная воронка с id 0. */
-async function getPipelines(req) {
-  const res = await vibe(req, '/deal-categories', { limit: 50 });
+/* ──────────────────────────────── Данные портала ───────────────────────────── */
+
+/** Воронки. Пустой ответ -> основная воронка с id 0. */
+async function getPipelines(session) {
+  const res = await apiGet(session, '/deal-categories', { limit: 50 });
   const items = (res.data || []).map((c) => ({
     id: Number(c.id),
     name: c.name || `Воронка ${c.id}`,
@@ -106,15 +156,14 @@ async function getPipelines(req) {
   return items.sort((a, b) => a.id - b.id);
 }
 
-/** Стадии конкретной воронки. Для основной воронки entityId = DEAL_STAGE. */
-async function getStages(req, categoryId) {
+/** Стадии воронки. Для основной entityId = DEAL_STAGE, иначе DEAL_STAGE_<id>. */
+async function getStages(session, categoryId) {
   const entityId = categoryId === 0 ? 'DEAL_STAGE' : `DEAL_STAGE_${categoryId}`;
-  const res = await vibe(req, '/statuses', { 'filter[entityId]': entityId, limit: 100 });
+  const res = await apiGet(session, '/statuses', { 'filter[entityId]': entityId, limit: 100 });
 
   let items = res.data || [];
   if (items.length === 0) {
-    // Фолбэк: забираем все статусы и отбираем нужное семейство сами
-    const all = await vibe(req, '/statuses', { limit: 200 });
+    const all = await apiGet(session, '/statuses', { limit: 200 });
     items = (all.data || []).filter((s) => s.entityId === entityId);
   }
 
@@ -129,30 +178,47 @@ async function getStages(req, categoryId) {
     .sort((a, b) => a.sort - b.sort);
 }
 
-/** Все сделки воронки, постранично. */
-async function getDeals(req, categoryId, maxDeals = 600) {
-  const out = [];
-  const limit = 50;
+/** Сотрудники портала для фильтра «Ответственный». Без подразделений. */
+async function getUsers(session) {
+  const res = await apiGet(session, '/users', { limit: 200 });
+  return (res.data || [])
+    .filter((u) => u.active !== false)
+    .map((u) => ({
+      id: Number(u.id),
+      name: [u.name, u.lastName].filter(Boolean).join(' ') || `Пользователь ${u.id}`,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+}
 
-  for (let offset = 0; offset < maxDeals; offset += limit) {
-    const res = await vibe(req, '/deals', {
+/** Все сделки воронки, постранично. */
+async function getDeals(session, categoryId, maxDeals = 600) {
+  const out = [];
+  for (let offset = 0; offset < maxDeals; offset += 50) {
+    const res = await apiGet(session, '/deals', {
       'filter[categoryId]': categoryId,
       'order[createdAt]': 'desc',
-      limit,
+      limit: 50,
       offset,
-      withTotal: 'true',
     });
-
     const page = res.data || [];
     out.push(...page);
-
-    if (!res.meta || !res.meta.hasMore) break;
-    if (page.length === 0) break;
+    if (!res.meta || !res.meta.hasMore || page.length === 0) break;
   }
   return out;
 }
 
-/* ──────────────────────────────── HTTP-хендлеры ──────────────────────────── */
+/** Последние сделки для таблицы. */
+async function getRecentDeals(session, filter, limit = RECENT_LIMIT) {
+  const res = await apiGet(session, '/deals', {
+    filter: JSON.stringify(filter),
+    select: 'id,title,amount,currency,stageId,assignedById,createdAt',
+    sort: '-createdAt',
+    limit,
+  });
+  return res.data || [];
+}
+
+/* ──────────────────────────────── HTTP-ответы ──────────────────────────────── */
 
 function sendJson(res, status, payload) {
   const body = JSON.stringify(payload);
@@ -163,156 +229,140 @@ function sendJson(res, status, payload) {
   res.end(body);
 }
 
-async function handleBootstrap(req, res) {
-  const me = await vibe(req, '/users/me');
-  const user = me.data || {};
+/** Единый ответ на отсутствие сессии сотрудника. */
+function sendNoSession(res) {
+  sendJson(res, 401, {
+    success: false,
+    code: 'NO_EMPLOYEE_SESSION',
+    error: 'Нет сессии сотрудника. Откройте приложение из интерфейса Битрикс24.',
+  });
+}
 
-  const [pipelines, usersRes] = await Promise.all([
-    getPipelines(req),
-    vibe(req, '/users', { limit: 200 }).catch(() => ({ data: [] })),
+/* ──────────────────────────────── Роуты API ───────────────────────────────── */
+
+/** Ключ приложения обязателен: без него ни один запрос к платформе не пройдёт. */
+function requireAppKey(res) {
+  if (APP_KEY) return false;
+  sendJson(res, 503, {
+    success: false,
+    code: 'APP_KEY_MISSING',
+    error: 'Не задан ключ приложения (VIBE_APP_KEY). Обратитесь к администратору развёртывания.',
+  });
+  return true;
+}
+
+async function handleBootstrap(req, res) {
+  if (requireAppKey(res)) return;
+  const session = employeeSession(req);
+  if (!session) return sendNoSession(res);
+
+  const [me, pipelines, users] = await Promise.all([
+    apiGet(session, '/users/me'),
+    getPipelines(session),
+    getUsers(session).catch(() => []),
   ]);
 
-  const users = (usersRes.data || [])
-    .filter((u) => u.active !== false)
-    .map((u) => ({
-      id: Number(u.id),
-      name: [u.name, u.lastName].filter(Boolean).join(' ') || `Пользователь ${u.id}`,
-    }));
-
+  const user = me.data || {};
+  // В шапку попадает тот, от чьего имени читаются данные, — сам сотрудник.
   sendJson(res, 200, {
     success: true,
-    data: { user, pipelines, users },
+    data: {
+      user: {
+        id: user.id ?? employeeId(req),
+        name: [user.name, user.lastName].filter(Boolean).join(' '),
+        email: user.email || null,
+      },
+      pipelines,
+      users,
+    },
   });
 }
 
 async function handleDashboard(req, res, query) {
+  if (requireAppKey(res)) return;
+
+  const session = employeeSession(req);
+  if (!session) return sendNoSession(res);
+
   const categoryId = Number(query.get('categoryId') || 0);
-  const days = Number(query.get('days') || 30);
-  const assignedById = query.get('assignedById')
-    ? Number(query.get('assignedById'))
-    : null;
+  const daysRaw = Number(query.get('days') || 30);
+  const days = Number.isFinite(daysRaw) && daysRaw > 0 ? Math.min(daysRaw, MAX_DAYS) : 30;
+  const assignedById = query.get('assignedById') ? Number(query.get('assignedById')) : null;
 
-  // Кэш строго per-user: иначе сотрудники увидели бы данные друг друга.
-  const identity =
-    req.headers['x-vibe-user-id'] ||
-    req.headers['x-api-key'] ||
-    'env';
-  const cacheKey = `${identity}|${categoryId}|${assignedById ?? 'all'}`;
-  const deals = await cached(cacheKey, () => getDeals(req, categoryId));
+  const cacheKey = [employeeId(req) ?? 'anon', categoryId, days, assignedById ?? 'all'].join('|');
 
-  const stages = await getStages(req, categoryId);
-
-  // Сделки, созданные за выбранный период
-  const cutoff = new Date();
-  cutoff.setDate(cutoff.getDate() - days);
-
-  const periodDeals = deals.filter((d) => {
-    if (!d.createdAt) return true;
-    return new Date(d.createdAt) >= cutoff;
+  const result = await cached(cacheKey, async () => {
+    const [stages, deals, recent] = await Promise.all([
+      getStages(session, categoryId),
+      getDeals(session, categoryId),
+      getRecentDeals(session, { categoryId }),
+    ]);
+    return { stages, deals, recent };
   });
 
-  // Ответственный: текущий пользователь или конкретный сотрудник
+  const { stages, deals, recent } = result;
+
+  const cutoff = new Date(Date.now() - days * 86400000);
+  const periodDeals = deals.filter((d) => !d.createdAt || new Date(d.createdAt) >= cutoff);
   const scoped = assignedById
     ? periodDeals.filter((d) => Number(d.assignedById) === assignedById)
     : periodDeals;
 
-  // Сводка по стадиям
-  const byStage = stages.map((stage) => {
-    const list = scoped.filter((d) => d.stageId === stage.id);
+  const stageById = new Map(stages.map((s) => [s.id, s]));
+
+  const stagesOut = stages.map((s) => {
+    const list = scoped.filter((d) => d.stageId === s.id);
     return {
-      stageId: stage.id,
-      stageName: stage.name,
-      color: stage.color,
-      semantics: stage.semantics,
+      stageId: s.id, stageName: s.name, color: s.color, semantics: s.semantics,
       count: list.length,
-      sum: list.reduce((acc, d) => acc + money(d.amount), 0),
+      sum: list.reduce((acc, d) => acc + Number(d.amount || 0), 0),
     };
   });
 
-  // Стадии, которых нет в справочнике, но они есть в данных
-  const known = new Set(stages.map((s) => s.id));
-  const orphanStages = new Map();
-  for (const d of scoped) {
-    if (d.stageId && !known.has(d.stageId)) {
-      const entry = orphanStages.get(d.stageId) || { count: 0, sum: 0 };
-      entry.count += 1;
-      entry.sum += money(d.amount);
-      orphanStages.set(d.stageId, entry);
-    }
-  }
-  for (const [stageId, entry] of orphanStages) {
-    byStage.push({
-      stageId,
-      stageName: stageId,
-      color: null,
-      semantics: stageId === 'WON' ? 'success' : stageId === 'LOSE' ? 'failure' : 'process',
-      count: entry.count,
-      sum: entry.sum,
-    });
-  }
-
-  const stageById = new Map(byStage.map((s) => [s.stageId, s]));
-
-  const totalSum = scoped.reduce((acc, d) => acc + money(d.amount), 0);
-  const openSum = byStage
+  const totalSum = scoped.reduce((acc, d) => acc + Number(d.amount || 0), 0);
+  const openSum = stagesOut
     .filter((s) => s.semantics !== 'success' && s.semantics !== 'failure')
     .reduce((acc, s) => acc + s.sum, 0);
-  const wonCount = byStage
+  const wonCount = stagesOut
     .filter((s) => s.semantics === 'success')
     .reduce((acc, s) => acc + s.count, 0);
 
   const kpi = {
-    openSum,
-    wonCount,
+    openSum, wonCount,
     avgCheck: scoped.length ? totalSum / scoped.length : 0,
     totalCount: scoped.length,
-    periodDealsCount: periodDeals.length,
   };
 
   const userMap = new Map();
-  try {
-    const usersRes = await vibe(req, '/users', { limit: 200 });
-    for (const u of usersRes.data || []) {
-      userMap.set(Number(u.id), [u.name, u.lastName].filter(Boolean).join(' '));
-    }
-  } catch {
-    /* имена необязательны */
-  }
+  try { for (const u of await getUsers(session)) userMap.set(u.id, u.name); } catch {}
 
-  const recent = [...scoped]
-    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-    .slice(0, 20)
-    .map((d) => ({
-      id: d.id,
-      title: d.title || `Сделка №${d.id}`,
-      sum: money(d.amount),
-      currency: currencyOf(d),
-      stageId: d.stageId,
-      stageName: (stageById.get(d.stageId) || {}).stageName || d.stageId || '—',
-      assignedById: d.assignedById,
-      assignedName: userMap.get(Number(d.assignedById)) || `ID ${d.assignedById ?? '—'}`,
-      createdAt: d.createdAt || null,
-    }));
-
-  // Валюта — из первой сделки с известной валютой; иначе базовая валюта портала.
-  const totalCurrency = scoped.length ? currencyOf(scoped[0]) : 'RUB';
+  const recentOut = recent.map((d) => ({
+    id: d.id,
+    title: d.title || `Сделка №${d.id}`,
+    sum: Number(d.amount || 0),
+    currency: d.currency || 'RUB',
+    stageId: d.stageId,
+    stageName: (stageById.get(d.stageId) || {}).name || d.stageId || '—',
+    assignedById: d.assignedById,
+    assignedName: userMap.get(Number(d.assignedById)) || `ID ${d.assignedById ?? '—'}`,
+    createdAt: d.createdAt || null,
+  }));
 
   sendJson(res, 200, {
     success: true,
     data: {
-      categoryId,
-      days,
-      currency: totalCurrency || 'RUB',
+      categoryId, days,
+      currency: recentOut.length ? recentOut[0].currency : 'RUB',
       kpi,
-      stages: byStage,
-      recent,
+      stages: stagesOut,
+      recent: recentOut,
       truncated: deals.length >= 600,
       generatedAt: new Date().toISOString(),
     },
   });
 }
 
-/* ─────────────────────────────── Статика + роутинг ───────────────────────── */
+/* ───────────────────────────── Статика и роутинг ───────────────────────────── */
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -325,9 +375,11 @@ const MIME = {
 
 async function serveStatic(res, pathname) {
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
-  const filePath = join(__dirname, 'public', rel);
+  const root = join(__dirname, 'public');
+  const filePath = join(root, rel);
 
-  if (!filePath.startsWith(join(__dirname, 'public'))) {
+  // Защита от выхода за пределы каталога public.
+  if (filePath !== root && !filePath.startsWith(root + '/')) {
     res.writeHead(403).end('Forbidden');
     return;
   }
@@ -341,9 +393,8 @@ async function serveStatic(res, pathname) {
     });
     res.end(data);
   } catch {
-    // SPA-фолбэк
     try {
-      const html = await readFile(join(__dirname, 'public', 'index.html'));
+      const html = await readFile(join(root, 'index.html'));
       res.writeHead(200, { 'Content-Type': MIME['.html'] }).end(html);
     } catch {
       res.writeHead(404).end('Not found');
@@ -352,7 +403,15 @@ async function serveStatic(res, pathname) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  // Разбор URL ВНУТРИ try: кривой или враждебный URL не должен ронять процесс.
+  let url = null;
+  try {
+    url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+    res.end(JSON.stringify({ success: false, code: 'BAD_REQUEST', error: 'Неверный URL' }));
+    return;
+  }
 
   try {
     if (url.pathname === '/api/health') {
@@ -365,21 +424,30 @@ const server = http.createServer(async (req, res) => {
       return await handleDashboard(req, res, url.searchParams);
     }
     if (url.pathname.startsWith('/api/')) {
-      return sendJson(res, 404, { success: false, error: 'Unknown endpoint' });
+      return sendJson(res, 404, { success: false, code: 'NOT_FOUND', error: 'Unknown endpoint' });
     }
     return await serveStatic(res, url.pathname);
   } catch (err) {
     console.error('[error]', req.method, url.pathname, err.code || '', err.message);
-    sendJson(res, err.status && err.status >= 400 ? err.status : 500, {
+    const status = err.status && err.status >= 400 && err.status < 600 ? err.status : 500;
+    sendJson(res, status, {
       success: false,
+      code: err.code || 'INTERNAL_ERROR',
       error: err.message,
-      code: err.code || null,
     });
   }
+});
+
+// Ни один необработанный сбой не должен убивать процесс.
+process.on('unhandledRejection', (err) => {
+  console.error('[unhandledRejection]', err && err.message);
+});
+process.on('uncaughtException', (err) => {
+  console.error('[uncaughtException]', err && err.message);
 });
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Sales Funnel Dashboard → http://0.0.0.0:${PORT}`);
   console.log(`VibeCode API: ${API_BASE}`);
-  console.log(`API key: ${ENV_KEY ? 'из окружения' : 'только из запроса'}`);
+  console.log(`App key: ${APP_KEY ? 'из окружения' : 'НЕ ЗАДАН — приложение не сможет работать'}`);
 });
