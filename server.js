@@ -121,11 +121,26 @@ function stageSemantics(stage) {
   return 'process';
 }
 
-/** Границы периода в ISO 8601. Верхняя — «сейчас». */
+/**
+ * Границы периода для фильтра createdAt.
+ *
+ * Платформа принимает в фильтре агрегации даты только в формате «YYYY-MM-DD»:
+ * полный ISO с временем даёт пустую выборку, а date-only в $lte трактуется как
+ * начало дня — «сегодня» отсекло бы сделки, созданные сегодня. Поэтому обе
+ * границы — date-only, а верхняя — «завтра»: весь «сегодняшний» день входит
+ * в период. Полные ISO-метки отдаём отдельно — для отображения в ответе.
+ */
 function periodRange(days) {
   const now = new Date();
   const from = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  return { from: from.toISOString(), to: now.toISOString() };
+  const to = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+  const dateOnly = (d) => d.toISOString().slice(0, 10);
+  return {
+    from: dateOnly(from),
+    to: dateOnly(to),
+    fromIso: from.toISOString(),
+    toIso: now.toISOString(),
+  };
 }
 
 /* ────────────────────────────────── Кэш ────────────────────────────────────── */
@@ -249,8 +264,10 @@ async function aggregateTotals(session, filter) {
 
 /** Последние сделки для таблицы. Проекция — только нужные поля. */
 async function getRecentDeals(session, filter, limit = RECENT_LIMIT) {
-  const res = await apiGet(session, '/deals', {
-    filter: JSON.stringify(filter),
+  // Сложные фильтры (даты с операторами) платформа принимает только в теле
+  // POST /v1/deals/search — query-string фильтры их не поддерживают.
+  const res = await apiPost(session, '/deals/search', {
+    filter,
     select: 'id,title,amount,currency,stageId,assignedById,createdAt',
     sort: '-createdAt',
     limit,
@@ -329,10 +346,11 @@ async function handleDashboard(req, res, query) {
   const days = Number.isFinite(daysRaw) && daysRaw > 0 ? Math.min(daysRaw, MAX_DAYS) : 30;
   const assignedById = query.get('assignedById') ? Number(query.get('assignedById')) : null;
 
-  const { from, to } = periodRange(days);
+  const { from, to, fromIso, toIso } = periodRange(days);
 
   // Фильтр строится один раз и уходит на сервер Bitrix24 целиком:
-  // воронка + период + ответственный.
+  // воронка + период + ответственный. Границы периода — date-only (так платформа
+  // их принимает), отображение в ответе — полные ISO-метки.
   const filter = {
     categoryId,
     createdAt: { $gte: from, $lte: to },
@@ -431,7 +449,7 @@ async function handleDashboard(req, res, query) {
     data: {
       categoryId,
       days,
-      period: { from, to },
+      period: { from: fromIso, to: toIso },
       currency: recentOut.length ? recentOut[0].currency : 'RUB',
       kpi,
       stages: stagesOut,
