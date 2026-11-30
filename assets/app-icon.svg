@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Sales funnel dashboard">
+  <title>Sales funnel dashboard</title>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b2542"/>
+      <stop offset="52%" stop-color="#121a2b"/>
+      <stop offset="100%" stop-color="#0a0f19"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.24" cy="0.06" r="0.9">
+      <stop offset="0%" stop-color="#5b7cfa" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#5b7cfa" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="up" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#22c55e"/>
+    </linearGradient>
+    <linearGradient id="f0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5b7cfa"/><stop offset="100%" stop-color="#6b71f9"/></linearGradient>
+    <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6b71f9"/><stop offset="100%" stop-color="#7b67f7"/></linearGradient>
+    <linearGradient id="f2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7b67f7"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>
+    <linearGradient id="f3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="url(#tile)"/>
+  <rect x="0" y="0" width="512" height="512" rx="112" ry="112" fill="url(#glow)"/>
+
+  <path d="M84.0 120.0H428.0L402.7 174.0H109.3Z" fill="url(#f0)" stroke="url(#f0)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M114.9 186.0H397.1L371.8 240.0H140.2Z" fill="url(#f1)" stroke="url(#f1)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M145.8 252.0H366.2L340.9 306.0H171.1Z" fill="url(#f2)" stroke="url(#f2)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M176.7 318.0H335.3L310.0 372.0H202.0Z" fill="url(#f3)" stroke="url(#f3)" stroke-width="8" stroke-linejoin="round"/>
+
+  <g fill="none" stroke="url(#up)" stroke-width="21" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M352 404 L404 352"/>
+    <path d="M378 350 L406 350 L406 378"/>
+  </g>
+</svg>
