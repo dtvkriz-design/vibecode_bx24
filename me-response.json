@@ -1,0 +1,1242 @@
+{
+ "success": true,
+ "data": {
+  "application": {
+   "id": "cmwlt8ufp0lug4bo7ooht7k4v",
+   "showInBitrix24": "NOT_CHOSEN"
+  },
+  "features": {
+   "appDb": true
+  },
+  "portal": "b24-4xb687.bitrix24.ru",
+  "portalId": "cb8c5f4b-ec38-41e6-91b9-ab960b57e7ad",
+  "tariff": {
+   "code": "ru_demo",
+   "name": "Демо-период",
+   "isCommercial": false,
+   "wasEverCommercial": false,
+   "checkedAt": "2026-11-30T06:28:12.167Z",
+   "kind": "CLOUD"
+  },
+  "capabilities": {
+   "apps": {
+    "create": {
+     "available": true
+    },
+    "publish": {
+     "available": true,
+     "note": "Publishing binds placements on Bitrix24 under the hood via placement.bind, which requires a commercial Bitrix24 tariff — free-tariff portals get 502 BITRIX_UNAVAILABLE: \"REST is available only on commercial plans\" on the bind step. This is a Bitrix24 binding prerequisite. New app creation separately issues a paired key and can be refused by the platform new-key issuance gate. (The separate dev-key marketplace-subscription gate — 403 B24_MARKET_SUBSCRIPTION_REQUIRED — applies to the direct POST /v1/placements/bind route, see apps.bindPlacements below, not to the publish flow.)"
+    },
+    "bindPlacements": {
+     "available": true,
+     "note": "POST /v1/placements/bind has a Bitrix24-side prerequisite that depends on the dispatch path. The dev-key path (the default once the app author holds a developer key) calls rest.application.embedding.add, which needs an ACTIVE Bitrix24 Marketplace subscription — a commercial tariff alone is NOT enough; without it bind returns 403 B24_MARKET_SUBSCRIPTION_REQUIRED (or B24_MARKET_TRIAL_USED if the trial was already used). The legacy OAuth path calls placement.bind, which needs a commercial Bitrix24 tariff (else 502 BITRIX_UNAVAILABLE: \"REST is available only on commercial plans\"). These are Bitrix24 binding prerequisites. New app creation (POST /v1/apps) separately issues a paired key and can be refused by the platform new-key issuance gate. VB-C12AAAAE / VB-33ae2364."
+    },
+    "sourceStorage": {
+     "enabled": true,
+     "requiredBeforeDeploy": false,
+     "automaticOnDeploy": true,
+     "limits": {
+      "maxBlobBytes": 524288000
+     },
+     "endpoint": "POST /v1/apps/:id/sources",
+     "mcpToolName": "save_sources",
+     "contentTypes": [
+      "application/gzip",
+      "application/x-tar",
+      "application/zip",
+      "application/octet-stream"
+     ],
+     "docs": "https://vibecode.bitrix24.tech/docs-content/source-storage.md"
+    }
+   },
+   "servers": {
+    "create": {
+     "available": false,
+     "reason": "SESSION_REQUIRED",
+     "userMessage": "Создание инфраструктуры (servers/agents/managed-bots) требует пользовательскую сессию. OAuth-app ключ (vibe_app_*) сам по себе на write-операции не пускает — получите Authorization: Bearer [session] через OAuth flow (см. /v1/me.oauthTutorial или /docs/keys-auth).",
+     "alternatives": [
+      {
+       "type": "oauth_flow",
+       "description": "Complete OAuth flow to obtain Authorization: Bearer <session>",
+       "endpoint": "/v1/oauth/authorize"
+      },
+      {
+       "type": "personal_key",
+       "description": "Use a personal API key (vibe_api_*), which does not require a session"
+      }
+     ]
+    },
+    "deploy": {
+     "available": true
+    },
+    "preview": {
+     "available": true
+    },
+    "wake": {
+     "available": true
+    }
+   },
+   "agents": {
+    "create": {
+     "available": false,
+     "reason": "SESSION_REQUIRED",
+     "userMessage": "Создание инфраструктуры (servers/agents/managed-bots) требует пользовательскую сессию. OAuth-app ключ (vibe_app_*) сам по себе на write-операции не пускает — получите Authorization: Bearer [session] через OAuth flow (см. /v1/me.oauthTutorial или /docs/keys-auth).",
+     "alternatives": [
+      {
+       "type": "oauth_flow",
+       "description": "Complete OAuth flow to obtain Authorization: Bearer <session>",
+       "endpoint": "/v1/oauth/authorize"
+      },
+      {
+       "type": "personal_key",
+       "description": "Use a personal API key (vibe_api_*), which does not require a session"
+      }
+     ],
+     "note": "Agent servers count toward the portal's infrastructure limit (currently 1)."
+    }
+   },
+   "managedBots": {
+    "create": {
+     "available": false,
+     "reason": "SESSION_REQUIRED",
+     "userMessage": "Создание инфраструктуры (servers/agents/managed-bots) требует пользовательскую сессию. OAuth-app ключ (vibe_app_*) сам по себе на write-операции не пускает — получите Authorization: Bearer [session] через OAuth flow (см. /v1/me.oauthTutorial или /docs/keys-auth).",
+     "alternatives": [
+      {
+       "type": "oauth_flow",
+       "description": "Complete OAuth flow to obtain Authorization: Bearer <session>",
+       "endpoint": "/v1/oauth/authorize"
+      },
+      {
+       "type": "personal_key",
+       "description": "Use a personal API key (vibe_api_*), which does not require a session"
+      }
+     ],
+     "note": "Managed bot servers count toward the portal infrastructure limit."
+    }
+   },
+   "aiRouter": {
+    "chatCompletions": {
+     "available": true
+    },
+    "byok": {
+     "available": true
+    }
+   },
+   "appUserSignIn": {
+    "setup": {
+     "available": false,
+     "reason": "FEATURE_DISABLED"
+    },
+    "enable": {
+     "available": false,
+     "reason": "FEATURE_DISABLED"
+    },
+    "bitrix24": {
+     "available": false,
+     "reason": "FEATURE_DISABLED"
+    },
+    "guidance": {
+     "text": "User sign-in principles:\n- Never write your own authentication and never store passwords.\n- Ready-made sign-in for people without Bitrix24 is not available to this account yet: tell the author so.\n- Colleagues from the author's Bitrix24 need no sign-in: the platform gateway already closes the app to everyone else.\n\nBefore adding sign-in or accounts to an app, ask the author who will use it. Ask in the author's language; the\nreference wording in Russian is: «Кто будет пользоваться: коллеги из вашего Битрикс24 или клиенты и люди со стороны?»\n- Colleagues from the author's Bitrix24 only: the platform gateway already restricts the app to them; it needs no sign-in.\n- Customers and other outside people: sign-in for them is not available to this account yet. Tell the author and do\n  not build your own.\n- Both: build the app for colleagues behind the gateway, and tell the author that sign-in for outside people is not\n  available yet.\nNever use the gateway headers to decide permissions inside the app."
+    }
+   },
+   "sourcesRegistry": {
+    "endpoint": "GET /v1/me/sources",
+    "serverEndpoint": "POST /v1/infra/servers/:id/sources",
+    "docs": "https://vibecode.bitrix24.tech/docs-content/source-storage.md"
+   }
+  },
+  "scopes": [
+   "crm",
+   "task",
+   "tasks",
+   "im",
+   "imbot",
+   "imopenlines",
+   "imconnector",
+   "call",
+   "telephony",
+   "bizproc",
+   "calendar",
+   "timeman",
+   "catalog",
+   "sale",
+   "lists",
+   "disk",
+   "entity",
+   "user",
+   "user_basic",
+   "user_brief",
+   "user.userfield",
+   "department",
+   "landing",
+   "documentgenerator",
+   "sign.b2e",
+   "sonet_group",
+   "log",
+   "vote",
+   "ai_admin",
+   "biconnector",
+   "booking",
+   "delivery",
+   "pay_system",
+   "main",
+   "placement",
+   "userfieldconfig",
+   "humanresources",
+   "mail",
+   "note",
+   "contact_center",
+   "bizprocdesigner",
+   "pull_channel",
+   "syncconnector",
+   "vibe:infra",
+   "vibe:ai",
+   "vibe:search",
+   "vibe:storage"
+  ],
+  "accessMode": "READWRITE",
+  "totalDefault": {
+   "effective": false,
+   "key": null,
+   "platform": false,
+   "source": "platform",
+   "override": "withTotal=true|false — параметр запроса (query на GET-списке, поле тела на POST /search); перекрывает и ключ, и платформу."
+  },
+  "crmApi": {
+   "mode": "v2",
+   "newKeyMode": "v2",
+   "header": "X-Crm-Api",
+   "override": "X-Crm-Api: v2|v3 — заголовок запроса к CRM-маршрутам, перекрывает режим ключа."
+  },
+  "api": {
+   "_rules": [
+    "Employee signatures: /v1/sign-b2e covers templates, template bundles, legal profiles, documents and external providers. sign.b2e scope; CRM operations also need crm, legal-profile writes need user, HCM identifiers conditionally need humanresources.hcmlink. Sending is legally significant and must not be retried after an unknown outcome. Some reads and provider management require OAuth. Docs: /docs/sign-b2e.",
+    "For named CRM card layouts use /v1/crm/card-layouts/:entityType: GET/POST collection, GET/PATCH/DELETE /:layoutId, PUT /current, GET /common-id and /personal-id. crm scope and feature admission required; unavailable methods answer422 METHOD_NOT_YET_AVAILABLE with release. categoryId required, opaque string IDs, writes require READWRITE. Docs: https://vibecode.bitrix24.tech/docs-content/entities/crm-card-layouts.md",
+    "Required CRM fields: GET|PUT|DELETE /v1/{deals,leads,contacts,companies,quotes,invoices}/fields/required or /v1/items/:entityTypeId/fields/required. crm scope, crm-rest-v3 required. Writes affect ALL account users. Docs: /docs/entities/crm-required-fields.",
+    "ALWAYS use entity API for ANY entity listed below — deals, tasks, users, documents, bookings, telephony-lines, etc.",
+    "ALWAYS combine multiple Bitrix24 calls into POST /v1/batch — 50 methods cost only 1 rate-limit unit instead of 50",
+    "For timeman (work day tracking) use action API: POST /v1/workday/open, /close, /pause, GET /v1/workday/status. Past workdays are a separate read: GET /v1/workday/records?userId=N (userId is required; optional from/to are ISO-8601 with an explicit offset, max 50 records per request)",
+    "For Open Line bot sessions use POST /v1/bots/:botId/openlines/session/operator, /transfer, /finish or /auto-message with BOTH imbot and imopenlines scopes. Use chatId from event.data.chat.id or dialogId in chat<N> form. Chat.leave only changes membership and does not transfer a session. Auto-message acknowledges a call, not delivery.",
+    "For bots (chat bots) use Bot API: POST /v1/bots to register, GET /v1/bots/:botId/events to poll, POST /v1/bots/:botId/messages to send. A 410 BOT_DISABLED response carries error.details.reauthAllowed: call POST /v1/bots/:botId/reauth automatically only when error.details.reauthAllowed=true, or use it for the active post-transfer credential probe. Other disabled states return 409 BOT_REAUTH_NOT_ALLOWED. Use POST /v1/bots/:botId/resubscribe when a live bot stops getting events. Docs: /docs/bots",
+    "An empty GET /v1/bots does NOT prove the Bitrix24 account has no bots — the list is filtered by the calling key, while bot code uniqueness is checked account-wide. Branch on error.code: BOT_REGISTRATION_CONCURRENT requires another GET /v1/bots before retry, and missing data.botId does not prove that no local bot exists. Only BOT_ALREADY_EXISTS with data.botId identifies a known local owner: call POST /v1/bots/:botId/transfer { targetApiKeyId }. BOT_REGISTRATION_ORIGIN_UNPROVEN means VibeCode cannot prove or transfer the remote identity; choose a unique code. After transfer, call POST /v1/bots/:botId/reauth only for an active bot credential probe or when 410 BOT_DISABLED carries error.details.reauthAllowed=true; other disabled states return 409 BOT_REAUTH_NOT_ALLOWED and transfer does not override them. targetApiKeyId is the key RECORD id (a uuid), NOT the key string: it comes from GET /v1/keys, which only answers a MANAGEMENT key (vibe_live_) — with a portal key that call returns 401 WRONG_KEY_TYPE, so ask the user for the target key id instead of guessing. Details: https://vibecode.bitrix24.tech/docs-content/bots/ownership-recovery.md",
+    "To work with ANOTHER Bitrix24 account on behalf of its user, use Partner Connect (delegated OAuth): register an application in the Vibecode cabinet, send the user to GET /v1/connect/authorize with client_id, redirect_uri, state and scope, then exchange the returned one-time code at POST /v1/connect/token for a permanent vibe_api_ key. The key carries EXACTLY the scopes the user confirmed on the consent page — nothing is auto-added, so name every scope you need in the scope parameter. Platform scopes split in three: vibe:ai you declare yourself at registration like any Bitrix24 scope, vibe:search, vibe:infra and vibe:feedback are granted by a platform administrator to a verified application and self-registering with them answers 400 SCOPE_NOT_ALLOWED, and vibe:storage is not available to a Partner Connect application because its key lands in the same storage area as the personal keys of the connecting user. The requestable set is also machine-readable at /.well-known/oauth-authorization-server. Docs: /docs/partner-connect",
+    "For deploying apps use Deployment API: POST /v1/infra/servers/:id/deploy — fastest and safest. See deployment section below. Full docs: /docs/infra",
+    "Publishing an app to the catalog (POST /v1/apps/:id/publish) and uploading sources (POST /v1/apps/:id/sources) do NOT run your code: publish binds Bitrix24 placements + lists the app, /sources stores a source backup snapshot. Code only becomes reachable after you DEPLOY it — POST /v1/infra/servers then POST /v1/infra/servers/:id/deploy — which returns the live app-<id> URL (use THAT as appUrl and to open the app). Do NOT invent an appUrl subdomain (a name you pick): the app-<id> host is assigned by deploy. A made-up or not-yet-deployed subdomain resolves to the platform gateway and answers {\"ok\":true,\"blackholes\":N} + 404 on your paths — that means \"no app is deployed at this address\", NOT a stub layered over your app.",
+    "Registering a bizproc robot or activity (POST /v1/bizproc-robots, POST /v1/bizproc-activities) and creating, changing or deleting a bizproc template (POST /v1/bizproc-templates, PATCH and DELETE /v1/bizproc-templates/:id) requires an OAuth APP key (vibe_app_*) WITH an Authorization: Bearer session; a personal vibe_api_ key returns 403 OAUTH_REQUIRED (Bitrix24 ties these to the app, not the platform). Listing bizproc templates (GET /v1/bizproc-templates, POST /v1/bizproc-templates/search) works with a personal key too and returns the templates the key owner may see. If a call 403s with OAUTH_REQUIRED, switch to the app key — do NOT delete/recreate the app or server (that discards a robot you already registered). Fully app-bound entities are listed in api.entityApi.oauthOnlyEntities, app-bound operations of the other entities in api.entityApi.oauthOnlyOperations.",
+    "DEPLOYED-APP AUTH — an app you DEPLOY is a SEPARATE process; to call the Vibe V1 API from inside it (GET /v1/deals, /v1/users, …) it must send its OWN key as X-Api-Key. That is a personal vibe_api_ key the USER creates in разделе \"Ключи\" (/keys) — NOT \"Ключи авторизации\" (Authorization keys) (that section is for OAuth vibe_app_ keys used by embedded placements). You cannot mint it with this key — ask the user to create one (READONLY + only the scopes the app needs, for a read-only dashboard). Pass it to the app via the deploy env (e.g. env: { \"VIBE_API_KEY\": \"<key>\" }); the app reads process.env.VIBE_API_KEY and sends it as X-Api-Key on every /v1/* call. There is NO auto-generated per-server key: a 401 (MISSING_API_KEY / INVALID_API_KEY) from the app means it carries no valid key, NOT a tariff/quota problem (those return 402/429/403) — do NOT invent a \"VIBE_KEY generated at server creation\". A personal key reads Bitrix24 AS ITS OWNER, so keep the server accessPolicy at OWNER_ONLY (or NAMED_USERS) and choose the key owner deliberately — a shared-key service dashboard opened by other portal users would show them the owner's data, not their own. If the app is instead EMBEDDED in a Bitrix24 placement and must show per-user data, use the transparent-auth flow (an OAuth vibe_app_ key + the forwarded X-Vibe-Authorization Bearer session) — /docs/infra/app-runtime — not a shared X-Api-Key.",
+    "APP ICON + FAVICON — upload ONE picture (SVG, or a PNG/JPG/GIF/WEBP raster) via POST /v1/infra/servers/:id/icon: it drives BOTH the Bitrix24 catalog card AND the browser-tab favicon. For the favicon, add <link rel=\"icon\" href=\"/_gw/icon\"> to your app HTML — a platform-served, same-origin path (NO server id needed, works with the one-shot create); a later re-upload updates the favicon on its own, no rebuild. Do NOT ship your own static favicon file. Full format, requirements and exact URLs: https://vibecode.bitrix24.tech/docs-content/infra/app-icon.md",
+    "Chat erasure: DELETE /v1/chats/:dialogId deletes a chat; POST /v1/chats/:dialogId/history/clear with { scope: self | all } clears history. im scope and write access required. After dispatch, a 502 or interrupted response means the operation may already have completed. Do not retry blindly. Check the chat state before another write. For CRM chats use Chat API: GET /v1/chats/find?entityType=CRM&entityId=DEAL|123 to find a CRM entity chat (query params are entityType (string, e.g. \"CRM\") + entityId (e.g. \"DEAL|123\") — NOT a numeric entityTypeId), then GET/POST /v1/chats/:dialogId/messages to read/send messages.",
+    "For CRM email (crm scope): GET/POST /v1/{deals,leads,contacts,companies}/:id/emails; GET /v1/crm-emails/:activityId and /thread; POST /reply sends a real email. CRM settings: GET /v1/crm-settings and /:id; PATCH /:id {value} changes the setting for the entire account. Writes require READWRITE. Never retry an ambiguous write blindly. Docs: /docs/entities/crm-emails and /docs/entities/crm-settings.",
+    "For business processes: POST /v1/workflows/start to launch, GET /v1/workflows to list, DELETE /v1/workflows/:id to stop.",
+    "For notifications (im scope): GET /v1/notifications to read the feed and the unread counter (feed belongs to the token owner and is not filtered by application; limit=1 gets the counter alone), GET /v1/notifications/schema for the dictionary of notification types (no parameters; turns notifyModule / notifyEvent into a human label), POST /v1/notifications { userId, message, type?: \"personal\"|\"system\", tag? } to send to a user (an unknown or deactivated userId returns 422 NOTIFICATION_NOT_DELIVERED, not a success), POST /v1/notifications/read { id } to mark read, DELETE /v1/notifications/:id to delete, DELETE /v1/notifications/by-tag/:tag to delete by tag (OAuth-app key + Bearer only). Docs: /docs/notifications",
+    "For the caller's own Bitrix24 profile (name, email, department, timezone, isAdmin): GET /v1/users/me — wraps user.current, plus a live user.admin check that fills isAdmin (true|false|null, null=undetermined) for the user the key acts as. This endpoint (/v1/me) describes the API KEY and carries only the numeric userId; GET /v1/users/me returns the full user record. Docs: /docs/entities/users/me",
+    "SELF-DISCOVERY: this endpoint (GET /v1/me) describes the KEY — type, scopes, tariff, rate limits, accessMode, capabilities. GET /v1/guide returns the STATIC field contract of every entity (data.entities[].fieldsDetailed) and needs only X-Api-Key, no Bearer session — use it to build mappings before a user session exists. Docs: /docs/keys-auth/me and /docs/keys-auth/guide. Read-only keys (accessMode=READONLY) block every write with 403 WRITE_BLOCKED_READONLY_KEY: /docs/keys-auth/access-mode",
+    "EXTERNAL APP API — to let a Bitrix24 business process robot (or another application) call an application you DEPLOYED, use ANY /v1/applications/:id/api/** : the platform relays the call to the application own HTTP surface and returns its answer as is. It takes ONLY the narrow key issued in that application card (Vibecode dashboard, the application card, External API, Get an external API key) by its owner or an account admin, up to 10 live keys; a personal vibe_api_ key answers 403 APP_API_NOT_GRANTED, and that narrow key on any other /v1 address answers 403 APP_API_KEY_OUT_OF_SCOPE, so do NOT try to mint or reuse one yourself. The switch must be on and the server always-on, else 409 APP_API_NOT_ENABLED / APP_API_NO_SERVER / APP_API_NOT_ALWAYS_ON; a server in the schedule run mode on a non-preemptible plan is admitted too, and while it sleeps outside its work window answers 409 APP_API_OUTSIDE_SCHEDULE, normally with Retry-After up to the next window start (no header when the delay cannot be computed — then a timed retry will not help, check the server schedule); if its wake-up is blocked, or it is in any other not-running state, it answers 503 APP_API_UNAVAILABLE instead. A PLATFORM refusal always carries X-Vibecode-Proxy-Error: 1 plus the V1 envelope — read that header BEFORE the status, or you will read the application own 503 as ours. The application receives X-Vibe-Caller-Kind: external-api, X-Vibe-Caller-Portal-Id and X-Vibe-Caller-Key-Id, and NOT the X-Vibe-User-* identity headers (no browser session on this path). Ceilings: 4 MiB each way, 25 s for the application to answer inside a 30 s overall call limit, 120 requests per minute per key fleet-wide (divided across replicas — x-ratelimit-limit carries the effective value) — this address never answers 504 at all — a SLOW application answers 503 APP_API_UNAVAILABLE with Retry-After and the overall limit answers 503 APP_API_TIMEOUT, so branch on error.code, not on the status; neither one proves the work was not done, so do not blind-retry a non-idempotent call. Docs: /docs/applications/external-api",
+    "SOLUTION EVENTS — to let an application you DEPLOYED start Bitrix24 workflows with the \"Vibecode solution event\" trigger, call POST /v1/solution-events with the personal API key of the application or the key of its OAuth app, and the body {\"idempotencyKey\": \"<1-255 printable ASCII, no personal data>\", \"data\": {<any JSON object>}}. A developer key bound to no application answers 403 SOLUTION_KEY_REQUIRED, an external application API key answers 403 APP_API_KEY_OUT_OF_SCOPE, and until the feature is enabled for the Bitrix24 account the address answers 409 SOLUTION_EVENTS_NOT_ENABLED. The answer is synchronous: 200 data.status accepted or duplicate, and accepted means the account took the event, not that a workflow ran. Retry ONLY with the same idempotencyKey and byte-identical data, honouring Retry-After: 503 PORTAL_TIMEOUT, PORTAL_UNAVAILABLE and EVENT_IN_PROGRESS mean the account COULD have accepted it, and a later 409 EVENT_KEY_CONFLICT after such an answer means accepted — never resend under a new key. Limits: 60 per minute per key, 120 per minute per account. Docs: /docs/applications/solution-event",
+    "For task time tracking: GET/POST /v1/tasks/:taskId/time to list/add time entries.",
+    "For task checklists: GET/POST /v1/tasks/:taskId/checklist to list/add items, PATCH/DELETE /v1/tasks/:taskId/checklist/:itemId to update/remove, POST .../complete and .../renew to toggle done status. B24 rejects a CHECKLIST field on task create — items must be added one at a time after the task exists. Docs: /docs/entities/tasks/checklist",
+    "For Open Lines (imopenlines scope): line configuration is GET/POST/PATCH/DELETE /v1/openline-configs (GA, no rollout gate) plus operator actions POST /v1/openlines/operator/{answer,finish}. Contact-center dashboard statistics (POST /v1/openlines/stats, GET /v1/openlines/operators, POST /v1/openlines/sessions/search, POST /v1/openlines/sessions/stats, POST /v1/openlines/ratings/search, POST /v1/openlines/sessions/transfers) MAY return 422 METHOD_NOT_YET_AVAILABLE with error.release imopenlines 26.700.0 on a Bitrix24 account the update has not reached — GET /v1/me does not probe the account, so this is a general notice and not the status of this one: call the method (HTTP 200 means it is live here; 422 is a rollout signal, not an integration bug); once available they additionally need the report_open_lines right or return 403 B24_TARIFF_RESTRICTION. Dialog metadata: POST /v1/openlines/dialogs/lookup resolves an Open Line dialog by chatId, dialogId or sessionId (GA; supervisor permission model) and derives its lineId. Session transcript: POST /v1/openlines/sessions/history returns the latest session of a chat by chatId (GA method, gated by a platform switch — 403 OPENLINES_HISTORY_DISABLED while off; no pagination). CRM widget path (GA): GET /v1/openlines/crm/chats?crmEntityType=lead|deal|company|contact&crmEntityId=N lists the Open Line chats of a CRM card (activeOnly=false includes closed ones), and its chatId feeds POST /v1/openlines/sessions/intercept (take the dialog over) and POST /v1/openlines/sessions/join (join as one more participant) — both write into a live client conversation, are authorised by Bitrix24 itself, and a portal administrator passes that check for any dialog on the portal. Docs: /docs/openlines",
+    "For a ready-made app spec (no B24 scope required): GET /v1/app/blueprints/:slug?locale=ru|en returns the RAW markdown spec text (Content-Type: text/markdown, not a JSON envelope) — read the body with res.text(), not res.json(). The slug comes from the link in a user-copied \"AI prompt\" (cabinet \"App blueprints\" section or the key-creation dialog); there is no V1 endpoint to list slugs. 403 BLUEPRINTS_DISABLED means the section is off for this Bitrix24 account; 404 BLUEPRINT_NOT_FOUND means an unknown/hidden slug. Docs: /docs/app-blueprints",
+    "task-comments transparently routes between legacy task.commentitem.* (old card) and tasks.task.chat.message.send + im.* (new card). PATCH/DELETE return 410 GONE only on new-card portals (signal: ACTION_NOT_ALLOWED from the legacy method); on old-card portals they continue to work. POST on new card returns the recovered message id when im scope is available, else null. A POST to a non-existent or inaccessible taskId returns 404 TASK_NOT_FOUND (the legacy path no longer wraps B24 rejection in a false 201).",
+    "For scrum (epics + sprint reads + backlog/sprint placement): POST /v1/scrum/epics { name, groupId } to create an epic, PATCH /v1/scrum/tasks/:taskId { epicId } to bind a task to an epic — a task not yet in scrum is auto-placed into its group backlog (task must have groupId; entityId is resolved server-side). GET /v1/scrum/epics?groupId=N lists epics. GET /v1/scrum/sprints?groupId=N lists sprints, GET /v1/scrum/sprints/active?groupId=N returns the current sprint or null, and GET /v1/scrum/sprints/:id reads one sprint. For sprint kanban columns, use the sprint id with GET/POST /v1/scrum/sprints/:sprintId/stages and PATCH /v1/scrum/stages/:stageId. Stages belong to a sprint, not to a workgroup. A scrum project has one backlog: POST /v1/scrum/backlogs { groupId, createdBy } creates it, PATCH and DELETE /v1/scrum/backlogs/:id update and remove it. Docs: /docs/scrum.",
+    "For Universal Lists (lists scope): GET/POST /v1/lists (create needs top-level iblockCode + fields), GET/PATCH/DELETE /v1/lists/:iblockId, GET /v1/lists/:iblockId/type; fields GET/POST /v1/lists/:iblockId/fields, GET/PATCH/DELETE .../fields/:fieldId (create needs fields.NAME + TYPE + CODE; update must resend fields.TYPE, which cannot change), GET .../field-types; sections GET/POST .../sections, GET/PATCH/DELETE .../sections/:sectionId; elements GET/POST .../elements, GET/PATCH/DELETE .../elements/:elementId, GET .../elements/:elementId/files/:fieldId (bare numeric property id, no PROPERTY_ prefix). :iblockId = numeric id or symbolic code; iblockTypeId defaults to lists (also lists_socnet, bitrix_processes, structure). Responses are Bitrix24-native (UPPER_SNAKE keys, PROPERTY_<id> for element props), not camelCased. element PATCH is a FULL overwrite — omitted fields are cleared. When the module is off the portal returns 409 LISTS_MODULE_NOT_ENABLED. Docs: /docs/lists.",
+    "To read a task's chat (e.g. extract a deploy/version message): GET /v1/tasks/:taskId/chat/messages?limit=50 — newest-first { id, authorId, text, createdAt, isSystem }, cursor pagination via lastId. Needs im scope on the B24 grant; the calling B24 user must be a member of the task chat.",
+    "For personal task favorites and pinning (task scope, work with view access to the task — no edit rights, unlike PATCH /v1/tasks/:id): POST/DELETE /v1/tasks/:taskId/favorite add/remove a task from the caller's favorites (a missing or inaccessible task returns 404 TASK_NOT_FOUND), POST/DELETE /v1/tasks/:taskId/pin pin/unpin in the caller's task list (an inaccessible or missing taskId returns 404 TASK_NOT_FOUND). Response is a slim { taskId, favorite|pinned } confirmation, not the full task. Docs: /docs/entities/tasks/favorite and /docs/entities/tasks/pin.",
+    "/v1/humanresources/* — org structure (nodes/employees) via Bitrix24 REST 3.0; list requires ?type=DEPARTMENT or TEAM. Docs: /docs/humanresources",
+    "/v1/mail/* — mailboxes + messages + recipients via Bitrix24 REST 3.0; send/reply/forward + bind-to-CRM/task/event/chat/post",
+    "For stage history: GET /v1/stage-history?entityType=deal to see pipeline transitions. Smart processes have no name — pass their numeric ID in entityType instead (GET /v1/stage-history?entityType=128; ids come from GET /v1/smart-processes). The separate query keys entityTypeId and entityTypeID are refused with 400 INVALID_ENTITY_TYPE. This is a read-only custom route — GET only, there is NO POST /v1/stage-history/search. The POST /{entity}/search pattern applies to CRM entities (deals, contacts, …), not to custom routes like stage-history; filter via the GET query params. The stage filter field depends on entityType: stage-based types (deal, invoice, new-invoice, smart processes) use stageId / stageSemanticId / categoryId; the status-based type (lead) uses statusId / statusSemanticId. Common params: ownerId, typeId, createdAfter, createdBefore, limit (default 50, max 5000 — auto-paginated, response carries meta.hasMore), offset. Passing the wrong stage/status param for the type returns 400 INVALID_FILTER_FIELD; an unknown entityType returns 400 INVALID_ENTITY_TYPE. A numeric id that already has a named key (1, 2, 31) is refused and steered to that key; contact (3), company (4), quote (7) and the legacy invoice (5) have no stage history.",
+    "For task kanban and day plan: POST /v1/tasks/stages/:entityId creates a stage (entityId=0 is the key owner My Plan, N is a workgroup; appended last unless afterStageId or position:first), PATCH/DELETE /v1/task-stages/:stageId updates or deletes an empty stage, POST /v1/tasks/:taskId/move-stage moves a task to a group or My Plan stage with beforeTaskId/afterTaskId ordering, GET /v1/tasks/stages/:entityId/can-move reads the group sorting permission, GET /v1/tasks/day-plan?expand=tasks reads the key owner day plan (read-only, filled in the Bitrix24 work day widget). My Plan position is read with GET /v1/tasks?filter[stagesId]=<stageId>. task scope. Docs: /docs/tasks.",
+    "For task change history: GET /v1/tasks/:taskId/history returns the WHOLE history of a task in ONE call (kanban STAGE moves, MOVE_TO_SPRINT/MOVE_TO_BACKLOG, status, responsible, deadline, …) — no pagination, meta.hasMore is always false. Filter by event type via ?field=STAGE (comma-separate several for OR, e.g. field=STAGE,MOVE_TO_SPRINT — the kanban-column-move event is STAGE, NOT STAGE_ID, despite apidocs). Sort via ?order=asc|desc (default asc). Each entry: { id, createdDate, field, value:{from,to}, user:{id} } — for STAGE value.from/to are column-name snapshots. Companion GET /v1/tasks/stages/:entityId returns current kanban columns of a workgroup (entityId=N) or personal plan (entityId=0). task scope. Docs: /docs/task-history.",
+    "For duplicate search: POST /v1/duplicates/find { type: \"PHONE\", values: [...] }.",
+    "For telephony: POST /v1/calls/register to start call, POST /v1/calls/auto-call for TTS auto-call.",
+    "For the AI Follow-up of a finished INTERNAL call or meeting (transcription, overview, agreements, action items): POST /v1/calls/followups/list { filter: { startDate: { from, to } } } → callId, then GET /v1/calls/followups/:callId?select=overview. call scope, read-only. Docs: /docs/calls/followup.",
+    "For Calls meeting follow-ups (syncconnector scope, read-only): POST /v1/calls/sync-followups/list with mandatory filter.startDate.from/to, then GET /v1/calls/sync-followups/:followupId. Only the webhook or token owner meetings, including administrators. followupId identifies a follow-up page, unrelated to classic call ids. Empty items with hasMore=true: continue with unchanged afterCursor. Any AI select field: default/max20; otherwise default50/max200. Omitted get select returns the full form; select= returns base fields. AI blocks may be null and filled later; tracks URLs do not guarantee recording downloads. A personal key exposes owner meetings to every app user; multiuser apps need an OAuth application key. New keys include syncconnector in default scope sets; previously issued keys are not expanded. With the scope present, accounts without the module return 422 METHOD_NOT_YET_AVAILABLE. Docs: /docs/calls/sync-followup.",
+    "For CRM timeline: POST /v1/timeline-logs { entityTypeId, entityId, title, text, iconCode? } to log AI agent actions in deal/lead timeline. Required: entityTypeId, entityId, title, text.",
+    "To bind a CRM activity (call, task, meeting) to additional entities so it shows in their timeline (e.g. attach a call to a smart-process card): GET/POST/DELETE /v1/activities/:activityId/bindings { entityTypeId, entityId }, plus POST .../bindings/move. Wraps crm.activity.binding.*.",
+    "To read the ready-made AI transcript of a CLIENT call (CRM Call activity, auto-transcribed by BitrixGPT/Copilot): GET /v1/activities/:activityId/transcript → { transcription: string | null }. transcription:null is a 200 (\"no transcript yet\"), NOT a 404. crm scope. Docs: /docs/entities/activities/transcript.",
+    "For CRM timeline NOTES (yellow comment block on a timeline item — including the note inside a CRM activity card): POST /v1/timelines/:id/note { entityTypeId, entityId, text, itemType? }. `itemType: 1` (default) attaches the note to a timeline log/comment by its id; `itemType: 2` attaches it to a CRM activity — pass the activity id as `:id`, with entityTypeId/entityId of the parent CRM entity (deal/lead/etc.). Mirrors POST /v1/timeline-logs/:id/note — same handler, two prefixes. GET/DELETE on the same path read/remove. VB-2549A3C7.",
+    "For polls (vote scope): GET /v1/polls?postIds=13 or ?messageIds=42, GET /v1/polls/:pollId, /results, /answers/:answerId/voters; POST /v1/chats/:dialogId/polls creates a chat poll (chatN needs vote; user ID or me also needs im). POST /v1/polls/:pollId/vote with answerIds, DELETE the same path to recall; POST /stop or /resume requires management rights. Feed poll creation is unavailable. Writes are attempted once; unknown outcomes require reading before retrying. Creation retries must reuse the same UUID idempotencyKey and unchanged body; duplicate protection varies by portal. Docs: /docs/polls, /docs/polls/create, /docs/polls/get, /docs/polls/list, /docs/polls/results, /docs/polls/voters, /docs/polls/vote, /docs/polls/recall, /docs/polls/stop, /docs/polls/resume.",
+    "For Activity Feed (log scope): POST /v1/posts to publish announcements (explicit nonempty recipients DR<id>/D<id>/SG<id>/U<id> required; UA alone means everyone; no default audience), GET /v1/posts to list, PATCH/DELETE /v1/posts/:id, POST /v1/posts/:id/share to widen the audience, POST/DELETE /v1/posts/:id/comments[/:commentId] for comments. Docs: /docs/feed.",
+    "For the Knowledge Base 2.0 (note scope): knowledge bases and their Markdown documents. POST/GET/PATCH/DELETE /v1/note/collections[/:id] plus POST /v1/note/collections/:id/archive manage knowledge bases (GET list uses cursor pagination via meta.nextCursor); GET /v1/note/collections/:collectionId/documents returns the document tree; GET /v1/note/documents lists documents with ?limit and ?afterCursor=JSON(meta.nextCursor), including empty intermediate pages; POST/GET/PATCH/DELETE /v1/note/documents[/:id] plus POST /v1/note/documents/:id/archive manage documents (markdown up to 1 MiB, overwrite? forces past collaborative edits); GET/POST /v1/note/documents/search is full-text search with ?offset=0..10000 or JSON body offset, plus meta.hasMore (snippet is HTML with <mark> — sanitize before rendering); POST/GET /v1/note/documents/:documentId/files[/:id] upload an attachment and return the ready-to-embed assetMarkdown. Reads work with a READONLY key. Docs: /docs/note.",
+    "For warehouses: GET /v1/warehouses to list stores, GET /v1/warehouses/:id/stock for inventory.",
+    "For the Drive agent (disk scope): GET /v1/disk/capabilities first — search, sync and save are gated separately. POST /v1/disk/search { query 3..255, type file|folder|all } with opaque nextCursor. Durable file write in two steps: POST /v1/disk/uploads/reserve { reserveRequestId, intent, lineage } → POST /v1/disk/uploads { operationId, intentHash, effectiveFilename, content base64, contentHash }; never replay an upload, read GET /v1/disk/uploads/:operationId or GET /v1/disk/uploads?filter=pending instead. POST /v1/disk/sync/check { objectIds ≤50 } checks current visibility without sync. Docs: /docs/disk.",
+    "All methods have dedicated wrappers — no /v1/call needed.",
+    "APPLICATION CATALOG — to show the person their own applications use GET /v1/applications (scope: mine | shared | feed, default feed; page, limit up to 100) and GET /v1/applications/:id for one card; both are read-only and need no dedicated scope. Rows are scoped to the KEY OWNER, not to the calling key, so this is the surface that sees an application created in the cabinet — GET /v1/infra/servers cannot, because that server is bound to another key of the same person. An empty GET /v1/infra/servers therefore does NOT mean the person has no applications: ask here before concluding anything. sources and activeOperation are filled in ONLY for whoever MANAGES the application and for a member of its server development team — a viewer it was merely shared with gets an empty sources and activeOperation null with the shape unchanged, so an empty sources means \"no server, no versions, OR not disclosed to you\" and must never be rendered as \"no code\". For the manager, sources.latestVersionId is already in the v<N> shape GET /v1/infra/servers/:id/sources/:versionId/download accepts (a cuid there is rejected with 400 INVALID_VERSION_ID), and activeOperation null means \"no operation with a durable record\" — it covers deploy, repair, server-plan resize and galaxy migration only, so do NOT read null as \"the server is idle\"; status \"unknown\" means the operation started and its outcome is unknown. To OPEN an application use openUrl + openTarget, never server.url alone: openTarget has ONE value today, \"app\" (the server address), and everything else — including an EMBEDDED application — gives null for both fields, because the platform does not yet know where such an application is opened inside the Bitrix24 account. Do NOT substitute server.url for that null: on an embedded application it serves the gateway login page with a 200, so the move fails silently. openUrl is not suppressed when server.reachable is false, and reachable is not a restatement of status. server.status here is the uppercase enum (RUNNING) while /v1/infra/servers reports the same server lowercase (running) — normalize before comparing. There is no canManage field: this family is read-only and blind to portal admin rights. Docs: /docs/applications.",
+    "To embed an app inside the Bitrix24 account UI (left-menu item, CRM tab, widget = \"placements\") you need an OAuth APP key created in the \"Ключи авторизации\" (Authorization keys) section — a personal vibe_api_ key CANNOT bind placements. With an OAuth app key: POST /v1/placements/bind { placement, handler, title } (title is REQUIRED; needs placement scope + Bearer session). GET /v1/placements/available for all options. Re-binding an already-bound code is NOT an error — it re-registers the place, which is the only way to change its label. Docs: /docs/apps/placements.",
+    "The one-time Bitrix24 Marketplace trial of the calling key's OWN account can be activated programmatically: POST /v1/portals/:id/activate-market-trial, no body — send NO Content-Type header, or send `{}` as the body, because Content-Type: application/json with an empty body is rejected with 400 FST_ERR_CTP_EMPTY_JSON_BODY before the handler runs. :id must equal the key's own account — anything else answers 403 PORTAL_MISMATCH, and a MANAGEMENT key gets the same code because it carries no account binding. Success is 200 with data.status \"activated\" (plus data.trialEndsAt), \"already_active\" when the account already had access, or \"pending\" — the trial IS enabled and cannot be enabled twice, but Bitrix24 has not confirmed it yet; treat \"pending\" as done, re-read the account with GET /v1/me in a minute and do NOT repeat the call. Branch on data.status, not on the status code. 409 ALREADY_ACTIVATED is final. 409 TRIAL_ACTIVATION_UNAVAILABLE is not retryable either, but it also covers a platform-side failure only support can clear, so escalate it instead of looping. Only 503 TRIAL_ACTIVATION_RETRY is transient. The rate limit is 3 per hour per account and is spent on refusals too, so do not probe with guessed ids. Docs: https://vibecode.bitrix24.tech/docs-content/activate-market-trial.md",
+    "App embedded in Bitrix24 via placement: POST /v1/bitrix-handler with PLACEMENT exchanges OAuth code and 302-redirects the iframe to <appUrl>/?placement=…&member_id=…[&placement_options=<json>]&__init=<short-lived JWT>. For DETAIL_TAB / DETAIL_TOOLBAR placements (CRM_DEAL_DETAIL_TAB, CRM_LEAD_DETAIL_TAB, …) the entity context comes as `placement_options` JSON string ({\"ID\":\"42\"}) — read with URLSearchParams.get + JSON.parse, do NOT call BX24.placement.info() (SDK cannot see across the handler-redirect). The raw vibe_session_* briefly crosses the browser inside the signed but readable __init payload; Gateway redeems it on the first GET, removes __init from the URL, and injects X-Vibe-Authorization: Bearer vibe_session_* on subsequent requests without exposing the token to app JavaScript. Inside the app, read identity via GET /v1/me with that bearer (forward req.headers[\"x-vibe-authorization\"] as Authorization). The retired contract was the HTML auto-submit that delivered the Vibe session as access_token; original Bitrix24 event bodies are forwarded unchanged, so a PUBLIC handler must verify auth.application_token. Bitrix24 credentials are stripped from those bodies when the receiving server's key or the subscribed app's key does not change Bitrix24 data, or when either cannot be resolved; see eventDelivery.note. SELF-HOSTED appUrl (your own server, NOT a Black Hole subdomain): the __init/Gateway injection does not apply — instead the handler 302-redirects to <appUrl>/?code=<one-time>&placement=…&member_id=… and your server exchanges that code for a vibe_session via POST /v1/oauth/token { app_key, code, redirect_uri: <your appUrl> } (redirect_uri must EXACTLY equal the configured appUrl). If your app instead receives the placement POST on its OWN B24 handler, exchange the B24 AUTH_ID directly via POST /v1/oauth/placement-session { app_key, access_token, member_id, domain }. Full BFF flow + handler skeletons (Node/Python/Go): /docs/infra/app-runtime",
+    "PAGINATION: pass limit (up to 5000) and the API auto-paginates for you — Bitrix24 caps each underlying request at 50 rows, and the platform fetches those 50-row pages under the hood and returns your whole window in ONE response; meta.hasMore signals whether more rows remain. You do NOT hand-loop the start/offset parameter for ordinary page sizes. When using offset > 0, keep limit ≤ 500 — Bitrix24 returns INTERNAL_ERROR on large limit+offset combinations (limit=5000&offset=5000 fails, but limit=500&offset=5000 works). FOR VERY LARGE SCANS (tens of thousands of rows — e.g. exporting a whole base): do NOT deep-offset. A deep offset is refused with 429 — code OPERATION_TIME_LIMIT when the operation-time limiter is reported, otherwise RATE_LIMITED carrying the same \"Method is blocked due to operation time limit\" text. Both mean a pause for the calling key, so repeating the same wide request returns the same refusal. On lists whose responses expose meta.nextAfterId, use KEYSET pagination instead: request only the fields you need with select (including id), set withTotal=false, sort by id ascending, and walk a moving id cursor: POST /v1/{entity}/search { filter: { \">id\": <last id seen> }, order: { id: \"ASC\" }, select: [\"id\", \"title\"], withTotal: false, limit: 50 } (or GET ?filter[>id]=<lastId>&order[id]=ASC&select=id,title&withTotal=false&limit=50). Do not send Bitrix24 start=-1 in a Vibe request: for verified backing list methods the platform applies the exact Bitrix24 wire internally — start=-1, order=ID ASC, and filter >ID using the last received ID. On other methods the no-count request may be ignored. To find records by a CUSTOM field (ufCrm_*), FILTER on it — the narrowing happens on the Bitrix24 side and you read only the matches. Only when that filtered request is refused by the time limit on a very large collection, fall back to the cursor: put the field in select and narrow on your own side, since a custom field travels in select next to the standard ones and the keyset cursor keeps working alongside it. That fallback reads the whole collection, so it is not the default.",
+    "LISTING CANON — page by meta.hasMore, never by arithmetic over meta.total. hasMore is derived from the fullness of the page you just got: a full page means \"there may be more\", a short page means the current walk found no next page. A collection whose size is an exact multiple of limit ends with one empty page — that is the normal end signal, not an error. On supported direct-page list responses that expose meta.nextAfterId, the field is the id of the last returned row (as a string) — pass it straight back as filter[>id]=<value> (GET) or { \">id\": <value> } in the search filter. If meta.hasMore is true but meta.nextAfterId is absent, do not treat the walk as complete and do not invent a cursor — use the method's documented auto-pagination or offset fallback. A keyset walk assumes records are not deleted and access rights do not change while it runs, so it does not promise a complete snapshot when the collection or visibility changes. meta.total is OPTIONAL and INFORMATIONAL: it can be absent (see the withTotal bullet), and when present it may lag up to a minute, so data.length <= meta.total is NOT guaranteed. Never treat a missing meta.total as an error. INCOMPLETE ANSWERS ARRIVE AS 200: when a walk is cut short the response is a contiguous PREFIX carrying meta.pageErrorSample ({ code, message }) with hasMore true — the failure is in the body, not in the status, so a try/catch retry loop never fires and there is no Retry-After header. Vibecode-side codes there are KEYSET_DISCONTINUITY, PAGE2_COUNT_FAILED and LAZY_COUNT_NO_PROGRESS. meta.total is dropped from such a response ONLY when the count is the step that failed — PAGE2_COUNT_FAILED and LAZY_COUNT_NO_PROGRESS; under KEYSET_DISCONTINUITY, and under any Bitrix24 error code, the count had already been taken and meta.total arrives next to pageErrorSample. Resume by meta.nextAfterId when the response carries one, otherwise by offset (original offset + returned rows) — note that a non-zero offset takes the counted path, so after PAGE2_COUNT_FAILED it re-orders the count that just failed.",
+    "ASKING FOR A COUNT — a record count is NOT free: Bitrix24 spends far more on counting a collection than on returning a page of it, so ask only when you need the number. To get it, first read this entity's `operations.search.paginationStability.counting` advice in GET /v1/guide. When that advice names an aggregate path, call it with { \"aggregate\": [{ \"field\": \"*\", \"function\": \"count\" }] } — usually ONE count probe, no records fetched, filter accepted. If Bitrix24 omits a usable total on a non-paramWrapper method, recovery may page through up to 5000 rows; read meta.truncated before treating count as exact. When the counting advice is present but names no aggregate path, there is no cheap exact count: read meta.total only when the response carries it and otherwise bound the walk by meta.hasMore. When the whole counting block is absent because the entity has no generic search operation, do NOT infer or invent an aggregate path — follow the entity or domain docs pointer in the same guide and use only an explicitly documented count operation. NEVER emulate a counter by paging the collection: reading 5000 rows to learn there are 4863 is a hundred calls instead of one and the most expensive thing you can do to a Bitrix24 account. If a list call does NOT need the number, say so with withTotal=false (query param on GET /v1/{entity}, body field on POST /v1/{entity}/search — only the exact literals true/false count on the query, only a real boolean in the body; anything else reads as absent) and no count is ordered. \"No count ordered\" does NOT mean \"no number\": presence of meta.total has THREE states, not two. On a call with offset=0 whose page came back SHORTER than the requested limit, the page itself proves the count, so an exact meta.total still arrives (0 included) — free, no COUNT was paid for. On a full page, and at offset>0, the key is absent. An explicit withTotal=false is the ONLY switch that removes it unconditionally: the API key setting and the platform default do not forbid that free exact count, so two byte-identical requests from two keys can differ in shape. Where the count cannot be skipped at all the parameter is simply ignored and meta.total arrives as before — check for the field, do not assume it. On a multi-page call (limit>50) meta.total arrives exactly as it used to — the platform orders a count only where it cannot avoid one — and an explicit withTotal=false removes the key there too, but do NOT reach for it as a load optimisation above 50: the platform still needs the count to plan the walk, so the parameter drops the number without dropping the cost, and it also forfeits the free exact count a short first page would have proved. It cancels a real count only at limit<=50. The same parameter is read inside params of a list sub-call of the global POST /v1/batch — both at limit<=50 with offset 0 and at limit>50; on search sub-calls and in the per-entity POST /v1/{entity}/batch it is inert. Without the parameter the value comes from the API key setting, then from the platform default; both are shown in the totalDefault block of this response (key / platform / effective / source), and the key setting is edited in the \"Keys\" section of the cabinet or via PATCH /v1/keys/:id { \"totalDefault\": true } with a management key.",
+    "For e2e smoke tests from outside the VM: POST /v1/infra/servers/:id/access-tokens {mode:\"api-bearer\"} → use returned JWT as Authorization: Bearer on the app subdomain. Covers the full real HTTP path (nginx → Gateway → tunnel → app), unlike /exec which hits localhost directly. Access tokens are platform-gated, so read infra.preview (or capabilities.servers.preview) in THIS response before calling: {available:false, reason:\"FEATURE_DISABLED\"} means access tokens are not usable for this key and no call available to you turns them on. Fallback in that case — the deploy report itself: POST /v1/infra/servers/:id/deploy reports a \"healthcheck\" step (the app answers on its port; it carries httpCode / healthPath / portOwner) and, on a STANDALONE server, a \"tunnel_routing\" step (the tunnel points at that port) plus, whenever the hardening auto-rollback fired, a \"hardening\" step carrying hardeningRollback; a GALAXY_APP deploy reports \"build\" plus an optional \"healthcheck\" instead. None of them exercise the authenticated public path, which is what the api-bearer token adds. Details: https://vibecode.bitrix24.tech/docs-content/infra/access-tokens.md",
+    "PROJECT response fields with ?select=field1,field2 on GET list/search on any entity — request only the fields you need to reduce payload size (e.g. GET /v1/deals?select=id,title,amount). A keyset walk must include id so the next boundary can be verified. Works on list, get by id, POST /search and both batch surfaces. Both comma form (?select=id,title) and array form (?select[]=id&select[]=title) accepted; arrays from `select[]=` survive the route-generator without crashing. Use `*` (or `UF_*`) to ask for every field — the projection is skipped and the full record is returned.",
+    "SELECT field names come from GET /v1/{entity}/fields — not from the Bitrix24 REST docs (the canonical names differ, e.g. departmentId not ufDepartment, from/to not dateFrom/dateTo). B24-native names (DATE_FROM, UF_DEPARTMENT) are accepted as aliases and project their canonical key; an ordinary schema-bound name that is unknown is reported in meta.warnings as UNKNOWN_SELECT_FIELD instead of silently returning {id}-only objects. Schema-independent or method-specific passthrough names cannot be checked this way: portal-specific user fields (UF_... / ufCrm...), exact per-method extra fields, per-entity product properties (PROPERTY_295 or property295 on their own entity), and SPA parent relations (parentIdN). For any passthrough name, an absent key in a narrow response alone does not prove that its stored value is empty or that the spelling is valid for the selected method.",
+    "CUSTOM FIELD DEFINITIONS (the field itself — type, name, label; NOT its value in a record): CRM entities via /v1/userfields/{deals|leads|contacts|companies|quotes|requisites} (scope crm), smart processes via /v1/items/{entityTypeId}/userfields (scopes crm + userfieldconfig), employees via /v1/userfields/users (scope user.userfield alone — the bare user scope is refused; names carry the UF_USR_ prefix and Bitrix24 adds it to a bare name itself; there is no types endpoint for employees, pass userTypeId explicitly). The VALUE of a custom field is read and written with the record: GET /v1/{entity}/fields tells the working name. Docs: /docs/userfields",
+    "TWO kinds of 404: a body with the {success:false, error:{code:\"ROUTE_NOT_FOUND\"}} envelope means the route or HTTP verb does not exist — check GET /v1/guide for the correct path and verb; a 404 with ENTITY_NOT_FOUND (or a domain-specific *_NOT_FOUND code) means the route is fine but the object id does not exist.",
+    "GET list filter syntax — both flat (?stageId=NEW) and bracket (?filter[stageId]=NEW) accepted on every entity. Operators inside brackets work too: ?filter[>=closedAt]=2024-01-01, ?filter[!stageId]=LOST, ?filter[id][$in]=1,2,3. For multi-clause or computed filters POST /v1/{entity}/search { filter: {...} } is the JSON-body equivalent — same translator, no URL-encoding pain.",
+    "AGGREGATE with groupBy for SQL-style analytics: POST /v1/{entity}/aggregate { aggregate: [{field,function}], groupBy: [field] } — counts, sums, averages broken down by dimension. See aggregate section below. For dimensions on UF_* custom fields use the UF field name directly. NEVER report a sum/avg/min/max as a total without checking the field object it came in: sum/avg/min/max read at most 5000 records, and when the filter matches more than that, the number is a SAMPLE over some of the records — typically far below the truth. A truncated answer says so in four places at once: the field object itself carries truncated:true next to the number (data.aggregates.<field>.truncated, and the same inside every groups[].aggregates); each groupBy bucket carries groups[].truncated next to its own count — that marker says the ANSWER is a sample, and on a count-only groupBy it is the ONLY per-number marker, since a count expression produces no field object at all and both aggregates bags come back empty. Whether the bucket count is itself a sample depends on the path, and meta.aggregatePath names it: on the ordinary walk (no aggregatePath) the count is the slice that was read, so do not report it as the group total; under the per-account stage-count mode (meta.aggregatePath=\"fanout\") the count comes from an exact per-stage probe and IS the group total — report it, only the aggregates beside it are partial; data.meta.truncated is true; and data.meta.warnings carries code AGGREGATE_TRUNCATED. On a complete answer the CONDITIONAL markers are ABSENT (not false) — that is data.aggregates.<field>.truncated, the same key inside groups[].aggregates, and groups[].truncated — and no warnings key appears. data.meta.truncated is NOT one of them: it is always present and simply reads false when the answer is complete, so test its VALUE and never its presence. A presence check there reports every complete answer as a sample, which is the same wrong conclusion under HTTP 200 that this marker exists to prevent. data.count and meta.totalRecords are exact after a complete count probe or recovery walk. If a non-paramWrapper method omits a usable total and the recovery walk fails or reaches 5000 rows, data.truncated and meta.truncated are true; both counters are observed lower bounds. meta.pageErrorSample carries the safe AGGREGATE_COUNT_PAGE_FAILED code for a failed or malformed page, or meta.countWalkLimit=5000 marks the ceiling. The AGGREGATE_TRUNCATED warning then describes the partial count. When it IS truncated, do not present the number as a total. Two remedies work on any account: narrow the filter until the match fits the cap, or fall back to count alone — no groupBy, no numeric functions — then check meta.truncated before treating that count as exact. A missing Bitrix24 total can require a bounded recovery page walk. Adding groupBy to a NUMERIC aggregate does not lift the cap on any account: it still reads the same capped page and comes back just as truncated, so re-running the same sum with groupBy appended is the one move to avoid. A separate warning code AGGREGATE_MIXED_CURRENCIES appears in data.meta.warnings regardless of truncation when a sum/avg/min/max reads a field stored in the currency of the record — deals amount and taxValue, leads opportunity and amount, quotes amount, invoices opportunity, companies revenue — over records that carry more than one currency while groupBy names no currency field: the number then adds amounts of different currencies without conversion. The Bitrix24 accounting-currency fields (deals receivedAmount and lostAmount) are not affected. Group by the currency field (deals and quotes: currency; leads, invoices and companies: currencyId) to get one total per currency, or narrow the filter to a single currency. Deals additionally have a per-stage counting mode that answers exact counts per stage without reading rows, but it is enabled per account and you cannot tell from a truncated reply whether this account has it — do not assume it either way. Probe it instead of guessing: send { aggregate: [{field:\"*\", function:\"count\"}], groupBy: \"stageId\" } with a scalar categoryId in the filter; if the mode answered, the reply carries meta.aggregatePath=\"fanout\" with meta.recordsProcessed=0 and its counts are exact, and if it did not, you get the ordinary truncated reply and lose nothing but that one call.",
+    "Legacy GET /v1/{entity}/aggregate?op=sum&field=amount is deprecated; use POST for new callers. It is mounted only for entities that do not carry a path parameter — smart processes (items) and categories pass entityTypeId in the path, which a query string cannot supply, so no GET route is registered for them and the POST aggregate endpoint with entityTypeId in its path is the only aggregation address there. On GET, data.meta always contains recordsProcessed and truncated. A partial answer also carries data.truncated, groups[].truncated and total.truncated where those objects exist, plus meta.warnings with AGGREGATE_TRUNCATED. Independently of truncation, meta.warnings also carries AGGREGATE_MIXED_CURRENCIES when a sum/avg/min/max reads a field stored in the currency of the record over records that span more than one currency and groupBy names no currency field. Known totalRecords and positive recordsShortfall are included; pageErrorSample contains only sanitized code/message when a page failed. Unknown totalRecords and recordsShortfall are omitted: an explicit paginator truncation signal remains true without either a measurable gap or a page error, even if a reported total equals the fetched count. GET count uses fetched rows and can be partial; POST normally uses a complete total, but its missing-total recovery can also be marked incomplete. The existing GET limit of 10000 records still returns 422 AGGREGATION_LIMIT_EXCEEDED above the limit.",
+    "Web search (live internet lookups, not LLM-only inference) lives at POST /v1/search — see data.webSearch in this response for providers, costs, streaming support. Use it for client enrichment, market research, fact-checking. For deep multi-step research with citations: POST /v1/research (see data.webResearch).",
+    "Chat completions streaming: pass `stream: true` in the JSON BODY of POST /v1/chat/completions (OpenAI-compatible SSE). Do NOT use the ?stream=true query param — that one is only for /v1/infra/servers/:id/deploy and /exec.",
+    "Off-peak hours for the Bitrix24 account AI quota: GET /v1/off-peak (optionally ?model=<modelId>) returns the current price multiplier (currentMultiplier), the 24x7 grid, and the next cheaper window (nextWindow). During off-peak hours the quota drains slower, so schedule shiftable bulk AI work into those windows. Docs: /docs/ai/consumption/off-peak.",
+    "For programmatic deploys without curl: use the official MCP server `mcp-vibe-api` (packages/mcp-vibe-api) from Claude Code or any MCP-compatible client — tools cover deploy, logs, deployment status. Saves shelling out to base64/tar/curl scaffolding.",
+    "Magic-number enum fields (task.status 1..7, task.priority 0..2, deal.opportunityType, etc.) decode via GET /v1/{entity}/fields — read fields[name].enum for the static value→label dictionary (or fields[name].items for B24-discovered enums). Do NOT hardcode mappings like {1: \"Новая\"} — they go stale when B24 ships new values.",
+    "COUNT-only requests — only when `operations.search.paginationStability.counting` explicitly names the generic aggregate path: POST /v1/{entity}/aggregate with no body, OR { aggregate: [{field:\"*\", function:\"count\"}] }, OR add filter to count a subset. One HTTP call, no record fetch. On that generic surface there is no dedicated GET /v1/{entity}/count — aggregate is the count primitive. The result comes back as a scalar at `data.count` (NOT an array); explicit aggregate fns land under `data.aggregates`, and `groupBy` adds `data.groups`. If the counting block is absent, follow the entity or domain docs pointer from GET /v1/guide and do not infer either path.",
+    "RATE LIMIT BUDGET: when API-call billing with a free daily quota is active on this Bitrix24 account, responses carry X-RateLimit-Quota (daily allowance), X-RateLimit-Used (today's count), and X-RateLimit-Remaining (what's left) — read these headers before bursting; as Remaining nears 0 you start hitting over-quota billing / 429. Bitrix24 accounts WITHOUT API-call billing (or with no free quota configured) OMIT these three headers — there is no metered daily quota, so treat their absence as \"unmetered\", not an error. The per-second request rate limit is separate (see the rateLimit block below and /docs/keys-auth#лимиты-запросов).",
+    "Cowork subscription state (keys with the vibe:cowork scope): GET /v1/cowork/state for the full snapshot (tier, three quota windows as percentages, recommendation, tier catalog) and GET /v1/cowork/me for a lightweight version. One subscription shares its AI quota across the Cowork desktop app, Code mode, and AI agents. Read-only. Docs: /docs/cowork.",
+    "Cowork Marketplace trial (Cowork/Code DESKTOP keys only): POST /v1/cowork/activate-market-trial starts the ONE-TIME, non-revocable Marketplace trial for the account the key is bound to — no path parameter, the account comes from the key. The body is REQUIRED and must be exactly {\"acknowledgedOneTimeConsumption\": true}: it states that the user was shown that a one-time trial is being consumed and when it ends; anything else answers 400 DISCLOSURE_REQUIRED. An agent seat key carries the same vibe:cowork scope but is refused with 403 COWORK_DESKTOP_KEY_REQUIRED. Check activation.marketTrial.available on GET /v1/cowork/state before offering the step — false is final, true does not promise success. Calling this endpoint stays legitimate when access is still required for something else: bot calls, deploying and waking applications, creating an application and replacing its key, binding placements or issuing an agent key. Answers 200 {status: activated|already_active|pending, trialEndsAt}; on pending the activation already happened and the request must NOT be repeated. 3 requests per hour per account, spent on refusals too. Docs: /docs/cowork/activate-market-trial.",
+    "Cowork tier change (keys with the vibe:cowork scope): before offering a tier switch, call GET /v1/cowork/subscription/preview?tier=PRO and show netVibes — the amount debited RIGHT NOW. Do NOT build that screen on tiers[].feeVibes from /v1/cowork/state: that is a catalog sticker and already differs from the debit in five cases (choosing the tier the seat already holds, a downgrade queued for the end of the paid period, a repeat of that queued downgrade, an upgrade credited for the unused month, a platform discount applied to the purchase). netVibes \"0\" together with scheduled true means nothing is debited now and the change lands at the end of the period. Vibe amounts are decimal STRINGS in major units — do not parse them into a float. If the call fails, fall back to feeVibes as an UPPER bound, never lower. The platform-wide limit is 30 requests per minute. The value currently in force for your key arrives in the x-ratelimit-limit response header. It is lower than the platform-wide limit because that limit is divided across replicas. Docs: /docs/cowork/subscription-preview.",
+    "Cowork device sign-out (Cowork/Code DESKTOP keys only): DELETE /v1/cowork/key revokes the key that makes the call — there is no id parameter and no body, so another device cannot be signed out through it. An agent seat key or a project deploy key carrying the same vibe:cowork scope is refused with 403 COWORK_DESKTOP_KEY_REQUIRED. A READONLY key is accepted, and the call also answers while the account is frozen or over its daily quota: this is the emergency exit. Idempotent — a repeat answers 200 while the authentication cache is still warm (up to 30 s), then 401 KEY_INACTIVE. Do NOT auto-retry: at most one repeat and no sooner than 30 s. The platform-wide limit is 5 requests per minute. The value currently in force for your key arrives in the x-ratelimit-limit response header. It is lower than the platform-wide limit because that limit is divided across replicas. If the route answers 404 with error.code ROUTE_NOT_FOUND the deployment predates it — keep the local session and do not show an error. ⚠️ It does NOT revoke the project deploy key from POST /v1/cowork/deploy-key, nor the access tokens that key issued, so never present it to the user as \"sign out everywhere\" or \"revoke all access\". The owner receives NO notification of the revocation. Docs: /docs/cowork/key.",
+    "Cowork coupons (Cowork/Code DESKTOP keys only): POST /v1/cowork/coupon/preview says what a code WOULD grant and writes nothing, POST /v1/cowork/coupon/redeem grants that tier at no charge to the account. Both take only { code } — the account and the person come from the key — and redeem additionally accepts an optional action (apply | extend | force | resume-and-apply) taken from the preview decision. An agent seat key carries the same vibe:cowork scope but is refused with 403 COWORK_DESKTOP_KEY_REQUIRED. Coupons are off by default and rolled out per account: when the feature is not enabled BOTH answer 403 COUPON_FEATURE_DISABLED, so check that before building a code-entry screen. A refused CODE is not an error status on preview — it is a 200 with valid=false — while redeem refuses with 409; of those only CONCURRENT_REDEMPTION may be retried automatically. Redeeming is irreversible and one-shot per person, so confirm with the user first. ⚠️ accessGranted=false means the tier IS granted but the account administrator has not opened Cowork access for this person — show that separately, or the user sees success and walks into a closed door. The platform-wide limits are 20 requests per minute for preview and 10 requests per minute for redeem. The value currently in force for your key arrives in the x-ratelimit-limit response header. It is lower than the corresponding platform-wide limit because that limit is divided across replicas. Docs: /docs/cowork/coupon-preview and /docs/cowork/coupon-redeem.",
+    "Cowork limit reset (Cowork/Code DESKTOP keys only): when limit reset is enabled for the account, GET /v1/cowork/me and GET /v1/cowork/state carry a limitReset block (rights may be empty) — rights[] (id, expiresAt, seatAlreadyReset), lastUsedAt and accountFrozen. The key is absent entirely when limit reset is not enabled for the account, so check for its presence. POST /v1/cowork/limits/reset with the id of the first usable right (seatAlreadyReset=false; none — show no button) zeroes the usage of all three quota windows of the seat the key belongs to; rightId is the idempotency key, and a repeat returns alreadyUsed=true. An agent seat key carries the same vibe:cowork scope but is refused with 403 COWORK_DESKTOP_KEY_REQUIRED. The spend is irreversible, so confirm with the user first, and re-read GET /v1/cowork/me after a success or a 404/409. The platform-wide limit is 10 requests per minute. The value currently in force for your key arrives in the x-ratelimit-limit response header. It is lower than the platform-wide limit because that limit is divided across replicas. Docs: /docs/cowork/limits-reset.",
+    "Cowork create-application wizard (keys with the vibe:cowork scope): GET /v1/cowork/applications/defaults returns everything to ask BEFORE the person types anything — scope presets (id + b24Scopes, no copy: localise by the stable id), the key access mode, the remaining key quota and the server parameters for your OWN POST /v1/infra/servers. Read-only, so calling it again to confirm a price before deploying is legitimate. Then POST /v1/cowork/applications creates a PERSONAL application and mints its key, returned ONCE. Idempotency-Key is REQUIRED here (unlike POST /v1/infra/servers): a replay answers 201 with Idempotent-Replayed:true and rawApiKey null. ⚠️ The wizard kill switch arrives as available:false with a 200, not a 503 — hide the entry point up front. 🔴 A null priceMonthly WITHOUT a warningCode is normal on a galaxy placement (SERVER_DEFAULTS_UNAVAILABLE is added only when placement is standalone), and expiresInDays is NOT defaulted from the account policy — omit it and the key is minted with no expiry. Send the server block to POST /v1/infra/servers verbatim and do NOT send `image`: the platform resolves it. The platform-wide limits are 30 requests per minute for defaults and 6 requests per minute for create. The value currently in force for your key arrives in the x-ratelimit-limit response header. It is lower than the corresponding platform-wide limit because that limit is divided across replicas. Docs: /docs/cowork/applications-defaults and /docs/cowork/applications-create.",
+    "Cowork off-peak hours: GET /v1/cowork/state and GET /v1/cowork/me carry an offPeak block in every successful response — visible (now/next/none), currentMultiplier, currentWindowEndsInHours and nextAtOrBelow; /v1/cowork/state additionally carries the 7x24 grid and touSavedPct (share of the monthly allowance the discount gave back this period), which GET /v1/cowork/me does not. During off-peak hours the subscription quota drains slower, so schedule shiftable bulk work into them. The one conditional key is offPeakHint in the 402 cowork_quota_exhausted refusal. Docs: /docs/cowork/off-peak.",
+    "Catalog list-property values: a product returns propertyNNN — for listType=L an object { value (enum element id, as a STRING), valueEnum (readable text), valueId (value row id) }, for listType=C a bare \"Y\"/\"N\" scalar (the checkbox STATE, not an option id — do not join it by id). When the property is multiple, the same shape arrives as an array — join every element. GET /v1/catalog-products/:id already carries the text in valueEnum; GET /v1/products/:id (crm family) carries the id only — compare with String(enumElement.id). A /fields descriptor (PROPERTY_NNN on GET /v1/products/fields) carries the property NAME only — never its values. For ALL possible values of a list property use GET /v1/catalog-product-property-enums?filter[propertyId]=NNN&limit=1000 (filter[propertyId] is REQUIRED on the list and search endpoints (this entity has no aggregate — it 404s) — a presence check, not an access boundary, and it does not apply to batch sub-calls. Bitrix24 reports a real total here, so meta.total/meta.hasMore are trustworthy and an ordinary hasMore loop works; if a total is ever absent the platform substitutes the window length, so compare data.length against the page size to be safe). Read propertyType, listType and multiple from GET /v1/catalog-product-properties/:id first — only propertyType=L has an enumeration, and on any other type the call above returns an empty list rather than an error. Needs the catalog scope.",
+    "Catalog product images (catalog scope): GET /v1/catalog-products/:productId/images returns one product-scoped snapshot with no client pagination parameters; meta.total must equal data.length. GET /v1/catalog-products/:productId/images/:imageId returns one exact image. Both expose only id, productId, type, name, createTime and detailUrl — never the native signed downloadUrl. detailUrl can be root-relative or absolute http(s), is untrusted input and is returned byte-for-byte: never fetch it server-side without applying the platform SSRF policy. The API does not fetch or proxy image bytes. Docs: /docs/entities/catalog-products/images.",
+    "Workgroup members with roles (sonet_group scope): GET /v1/workgroups/:groupId/users returns [{ userId, role }] for one workgroup. role is the Bitrix24 letter verbatim — A owner, E moderator, K member — and an unrecognised letter is passed through rather than mapped, so branch on the letters you know and treat anything else as no permission. There are no pagination parameters and the whole roster is returned, so meta.total always equals data.length. An empty roster is an ordinary answer, and the owner is NOT necessarily among the rows — read ownerId from GET /v1/workgroups/:id instead of inferring it. A 404 means the workgroup does not exist OR is not visible to the identity this key acts as; Bitrix24 refuses both identically. This is MEMBERSHIP DATA, not an authorization decision: what it can see depends on the identity behind the key (a webhook or personal key reads as its owner, an OAuth app key with a forwarded user session reads as that end user), and being a portal administrator is a separate fact — read it from GET /v1/users/me. Nested resources are not addressable through POST /v1/batch. Docs: /docs/entities/workgroups/users.",
+    "Image generation (vibe:ai scope), available where it is enabled for the Bitrix24 account: find the model in GET /v1/models — an image model has image_generation in its capabilities object, and no such model in the list means generation is not available to this key. POST /v1/images/generations with { model, prompt, size?, output_format? } returns ONE image as base64 in data[0].b64_json (raw OpenAI shape, no success/data envelope); the platform does not store the image, so save it right away. Each successful image counts against the account AI quota, beyond the quota it is charged from the wallet at pricing.perCall; a failed call costs nothing. Busy generation answers 429 ai_image_congested with Retry-After.",
+    "CRM REST v3 dictionaries and list-field values require the crm-rest-v3 feature and an available CRM update; unavailable operations return 422 METHOD_NOT_YET_AVAILABLE with error.release. For example, GET /v1/crm-dictionaries/activity-providers reads a dictionary; GET /v1/userfields/deals/enum-values lists values with the fieldId query; POST /v1/userfields/deals/enum-values creates a value. GET /v1/items/:entityTypeId/userfields/enum-values supports smart-process fields. PUT /v1/deal-categories/:categoryId/stages replaces a funnel stage set. POST /v1/leads/enable and POST /v1/leads/disable switch the ENTIRE Bitrix24 account CRM mode. Writes require READWRITE and must not be retried blindly after an ambiguous failure. Docs: https://vibecode.bitrix24.tech/docs-content/entities/crm-v3-dictionaries.md ; https://vibecode.bitrix24.tech/docs-content/entities/crm-field-enum.md",
+    "For full API reference call GET /v1/guide"
+   ],
+   "entityApi": {
+    "description": "69 entities across CRM, tasks, users, calendar, disk, catalog, sale, landing, document generator, booking, bizproc, open lines, telephony. All have the same REST interface, but individual entities switch single operations off (aggregate, search and batch most often) — the authoritative per-entity set is the operations map in GET /v1/guide, and the operations list below is the shape of the interface, not a promise that every entity serves all of it. NOTE: bizproc-robots and bizproc-activities require an OAuth APP key — they are not callable with personal vibe_api keys (Bitrix24 imposes this restriction, not the platform). bizproc-templates reads (list, search, fields) work with a personal key; its writes require the OAuth APP key (see oauthOnlyOperations). CRM Requisites family (added 2026-05-03, VB-0F777B8E): /v1/requisite-presets, /v1/bank-details, plus the custom routes /v1/addresses (composite key — typeId/entityTypeId/entityId), /v1/requisite-presets/:presetId/fields (preset-field bindings), /v1/requisite-links (multi-requisite linking with register/unregister). /v1/userfields/requisites added too. /v1/requisites/fields now accepts ?presetId=N to drop foreign-country RQ_* fields.",
+    "entities": {
+     "deals": "/v1/deals",
+     "contacts": "/v1/contacts",
+     "companies": "/v1/companies",
+     "leads": "/v1/leads",
+     "quotes": "/v1/quotes",
+     "activities": "/v1/activities",
+     "products": "/v1/products",
+     "product-sections": "/v1/product-sections",
+     "recurring-deals": "/v1/recurring-deals",
+     "statuses": "/v1/statuses",
+     "currencies": "/v1/currencies",
+     "deal-categories": "/v1/deal-categories",
+     "categories": "/v1/categories",
+     "requisites": "/v1/requisites",
+     "requisite-presets": "/v1/requisite-presets",
+     "bank-details": "/v1/bank-details",
+     "addresses": "/v1/addresses",
+     "timelines": "/v1/timelines",
+     "invoices": "/v1/invoices",
+     "tasks": "/v1/tasks",
+     "task-comments": "/v1/task-comments",
+     "calendar-events": "/v1/calendar-events",
+     "calendar-sections": "/v1/calendar-sections",
+     "calendar-resources": "/v1/calendar-resources",
+     "files": "/v1/files",
+     "folders": "/v1/folders",
+     "storages": "/v1/storages",
+     "users": "/v1/users",
+     "departments": "/v1/departments",
+     "workgroups": "/v1/workgroups",
+     "catalog-products": "/v1/catalog-products",
+     "catalog-documents": "/v1/catalog-documents",
+     "catalog-document-elements": "/v1/catalog-document-elements",
+     "catalog-skus": "/v1/catalog-skus",
+     "catalog-offers": "/v1/catalog-offers",
+     "catalog-services": "/v1/catalog-services",
+     "catalog-product-properties": "/v1/catalog-product-properties",
+     "catalog-product-property-enums": "/v1/catalog-product-property-enums",
+     "orders": "/v1/orders",
+     "shipments": "/v1/shipments",
+     "shipment-items": "/v1/shipment-items",
+     "sites": "/v1/sites",
+     "pages": "/v1/pages",
+     "blocks": "/v1/blocks",
+     "doc-templates": "/v1/doc-templates",
+     "documents": "/v1/documents",
+     "bookings": "/v1/bookings",
+     "bizproc-templates": "/v1/bizproc-templates",
+     "bizproc-activities": "/v1/bizproc-activities",
+     "bizproc-robots": "/v1/bizproc-robots",
+     "openline-configs": "/v1/openline-configs",
+     "telephony-lines": "/v1/telephony-lines",
+     "catalogs": "/v1/catalogs",
+     "catalog-sections": "/v1/catalog-sections",
+     "catalog-prices": "/v1/catalog-prices",
+     "catalog-price-types": "/v1/catalog-price-types",
+     "catalog-measures": "/v1/catalog-measures",
+     "catalog-vat-rates": "/v1/catalog-vat-rates",
+     "payments": "/v1/payments",
+     "basket-items": "/v1/basket-items",
+     "order-statuses": "/v1/order-statuses",
+     "person-types": "/v1/person-types",
+     "order-properties": "/v1/order-properties",
+     "basket-item-properties": "/v1/basket-item-properties",
+     "items": "/v1/items",
+     "smart-processes": "/v1/smart-processes",
+     "automated-solutions": "/v1/automated-solutions",
+     "humanresources-nodes": "/v1/humanresources/nodes",
+     "mail-mailboxes": "/v1/mail/mailboxes"
+    },
+    "operations": [
+     "GET (list/by-id)",
+     "POST (create)",
+     "PATCH (update)",
+     "DELETE",
+     "GET /fields",
+     "POST /search",
+     "POST /aggregate",
+     "POST /batch"
+    ],
+    "docs": {
+     "overview": "https://vibecode.bitrix24.tech/docs-content/entity-api.md",
+     "filtering": "https://vibecode.bitrix24.tech/docs-content/filtering.md",
+     "includes": "https://vibecode.bitrix24.tech/docs-content/includes.md",
+     "entitiesIndex": "https://vibecode.bitrix24.tech/docs-content/api-reference.md",
+     "entityDocs": "https://vibecode.bitrix24.tech/docs-content/api-reference.md — data.entities отдаёт карту «имя сущности → базовый путь»; ссылку на документацию каждой сущности даёт эта страница, а поле docs у сущности — ответ GET /v1/guide",
+     "recipes": {
+      "ai-assistant": "https://vibecode.bitrix24.tech/docs-content/recipes/ai-assistant.md — модель разбирает историю сделки и ставит менеджеру задачу с рекомендацией",
+      "crm-assistant-bot": "https://vibecode.bitrix24.tech/docs-content/recipes/crm-assistant-bot.md — бот отвечает сотрудникам в чате по сделкам и запущенным бизнес-процессам с помощью языковой модели",
+      "crm-analytics": "https://vibecode.bitrix24.tech/docs-content/recipes/crm-analytics.md — воронка продаж одним запросом агрегации: конверсия и средний чек по стадиям",
+      "crm-files": "https://vibecode.bitrix24.tech/docs-content/recipes/crm-files.md — чтение, скачивание и запись файлов в полях типа «Файл» у сущностей CRM",
+      "disk-files": "https://vibecode.bitrix24.tech/docs-content/recipes/disk-files.md — Диск: хранилища, дерево папок, загрузка и скачивание документов",
+      "document-requisites": "https://vibecode.bitrix24.tech/docs-content/recipes/document-requisites.md — реквизит компании, банковский счёт и юридический адрес по сделке — и документ по шаблону",
+      "erp-sync": "https://vibecode.bitrix24.tech/docs-content/recipes/erp-sync.md — обмен контактами с внешней учётной системой по расписанию, без задвоения",
+      "mass-messaging": "https://vibecode.bitrix24.tech/docs-content/recipes/mass-messaging.md — персональные письма контактам CRM из почтового ящика портала",
+      "task-automation": "https://vibecode.bitrix24.tech/docs-content/recipes/task-automation.md — автосоздание задач при смене стадии сделки, дедлайны, чек-листы",
+      "telegram-bot": "https://vibecode.bitrix24.tech/docs-content/recipes/telegram-bot.md — бот уведомляет менеджера о новых сделках и меняет стадию из чата",
+      "web-search-with-llm": "https://vibecode.bitrix24.tech/docs-content/recipes/web-search-with-llm.md — ответ модели по свежим источникам из интернета с цитированием (RAG)",
+      "webhook-handler": "https://vibecode.bitrix24.tech/docs-content/recipes/webhook-handler.md — платформа доставляет события Битрикс24 в приложение через туннель, без публичного адреса",
+      "db-dump-restore": "https://vibecode.bitrix24.tech/docs-content/recipes/db-dump-restore.md — дамп базы на BLACKHOLE-сервер и восстановление фоновой задачей",
+      "onec-report-to-chat": "https://vibecode.bitrix24.tech/docs-content/recipes/onec-report-to-chat.md — выборка из базы 1С по команде каталога приходит сводкой в чат Битрикс24",
+      "onec-counterparties-to-crm": "https://vibecode.bitrix24.tech/docs-content/recipes/onec-counterparties-to-crm.md — контрагенты 1С становятся компаниями CRM по коду из 1С, без задвоения при повторном запуске"
+     },
+     "note": "Each entity index file links to endpoint-specific docs with parameters, code examples (curl + JS with API key and OAuth), response fields, and error codes. Fetch the entity .md file, then fetch linked endpoint files for full details."
+    },
+    "diskActions": {
+     "description": "Disk file/folder operations beyond CRUD (requires disk scope).",
+     "upload": "POST https://vibecode.bitrix24.tech/v1/files/upload — body: { folderId | storageId, filename, content (base64) }",
+     "download": "GET https://vibecode.bitrix24.tech/v1/files/:fileId/download — returns binary file. Scope: `disk` OR `crm` (CRM-only keys can download files referenced by CRM user-field \"Файл\" values — the underlying Disk file id is the same).",
+     "moveto": "POST https://vibecode.bitrix24.tech/v1/files/:id/moveto or /v1/folders/:id/moveto — body: { targetFolderId }",
+     "copyto": "POST https://vibecode.bitrix24.tech/v1/files/:id/copyto or /v1/folders/:id/copyto — body: { targetFolderId }",
+     "rename": "PATCH /v1/files/:id or /v1/folders/:id — body: { name: \"new-name\" }",
+     "softDelete": "DELETE /v1/files/:id — moves to trash (disk.file.markdeleted)"
+    },
+    "examples": [
+     "GET https://vibecode.bitrix24.tech/v1/deals?limit=100",
+     "GET https://vibecode.bitrix24.tech/v1/tasks?limit=200",
+     "GET https://vibecode.bitrix24.tech/v1/users?limit=50",
+     "GET https://vibecode.bitrix24.tech/v1/documents?limit=50",
+     "GET https://vibecode.bitrix24.tech/v1/bookings?limit=50"
+    ]
+   },
+   "guide": "GET https://vibecode.bitrix24.tech/v1/guide — full API reference: all entities with docs links, methods, importantNotes (stageId format, deal amounts, activity typeIds, calendar required params), knownIssues per scope",
+   "openapi": "GET https://vibecode.bitrix24.tech/v1/openapi.json — full machine-readable OpenAPI 3.1 schema; append ?scope=<scope> (e.g. ?scope=crm) to slice it to that scope's section so it fits an agent context window",
+   "scopeRequirements": {
+    "coverage": {
+     "entities": "complete",
+     "paths": "partial",
+     "detail": "Entity coverage is complete; path coverage is partial. Unverified bespoke routes make `unlocks` and `unlocksRemaining` under-report. A path absent from `unlocks` does NOT prove the path is ungated; trust runtime scope refusals. Compound gates may need more than one additional scope, so a single grant may not unlock them."
+    },
+    "granted": {
+     "bitrix24": [
+      "ai_admin",
+      "biconnector",
+      "bizproc",
+      "bizprocdesigner",
+      "booking",
+      "calendar",
+      "call",
+      "catalog",
+      "contact_center",
+      "crm",
+      "delivery",
+      "department",
+      "disk",
+      "documentgenerator",
+      "entity",
+      "humanresources",
+      "im",
+      "imbot",
+      "imconnector",
+      "imopenlines",
+      "landing",
+      "lists",
+      "log",
+      "mail",
+      "main",
+      "note",
+      "pay_system",
+      "placement",
+      "pull_channel",
+      "sale",
+      "sign.b2e",
+      "sonet_group",
+      "syncconnector",
+      "task",
+      "tasks",
+      "telephony",
+      "timeman",
+      "user",
+      "user.userfield",
+      "user_basic",
+      "user_brief",
+      "userfieldconfig",
+      "vote"
+     ],
+     "platform": [
+      "vibe:ai",
+      "vibe:infra",
+      "vibe:search",
+      "vibe:storage"
+     ]
+    },
+    "missing": {
+     "bitrix24": {},
+     "platform": {
+      "vibe:onec": {
+       "entities": [],
+       "unlocks": [
+        "/v1/onec/instances",
+        "/v1/onec/tools",
+        "/v1/onec/tools/:method/call"
+       ],
+       "howToObtain": "vibecode-account"
+      }
+     }
+    },
+    "unobtainable": {
+     "im.import": "Platform-minted scope: it is not offered in the key dialogs and cannot be granted by the user. A key carries it only when the platform issues the key for that purpose.",
+     "vibe:cowork": "Platform-minted scope: it is not offered in the key dialogs and cannot be granted by the user. A key carries it only when the platform issues the key for that purpose."
+    },
+    "aliases": {
+     "task": [
+      "task",
+      "tasks"
+     ],
+     "tasks": [
+      "task",
+      "tasks"
+     ]
+    },
+    "docs": "https://vibecode.bitrix24.tech/docs-content/scopes.md",
+    "_note": "Platform-side SCOPE gates only. A granted scope prevents scope refusals here but does NOT guarantee success. Bitrix24 fixes scopes when issuing a key; grants made later can still yield BITRIX_ACCESS_DENIED. Key kind, ownership, access mode, account freeze, tariff and route allowlists are separate axes. A route-wide scope unlocks at least one valid request form; body-dependent forms can require additional scopes documented by the operation. Compound gates may need more than one missing scope; then no single scope lists the path as an unlock. See coverage: path lists are not exhaustive."
+   }
+  },
+  "rateLimit": {
+   "requestsPerSecond": 10,
+   "edgeRequestsPerSecondPerIp": 60,
+   "on429": "A 429 on /v1/* (per-IP or per-portal flood) carries a Retry-After header (seconds to wait) and NO X-RateLimit-* — honor Retry-After and back off, do not treat it as fatal. AI endpoints (/v1/chat/completions, /v1/models, /v1/audio/transcriptions) enforce their own higher per-minute limits, surfaced in their own response headers. The daily billing quota headers (X-RateLimit-Quota/-Used/-Remaining) are a separate mechanism, present only when API-call billing is active on this Bitrix24 account.",
+   "reference": "https://vibecode.bitrix24.tech/docs/keys-auth#лимиты-запросов",
+   "tip": "ALWAYS prefer /v1/batch over multiple individual requests"
+  },
+  "ai": {
+   "available": true,
+   "defaultModel": "bitrix/bitrixgpt-5.5",
+   "usableModels": [
+    "bitrix/bitrixgpt-5.5",
+    "bitrix/bitrixgpt-6.0-omni",
+    "bitrix/bitrixgpt-5.5-thinking",
+    "bitrix/bitrixgpt-5.5-agent",
+    "bitrix/bitrixgpt-5.6-agent",
+    "bitrix/bitrixgpt-6.0-agent",
+    "bitrix/google/gemma-4-26B-A4B-it",
+    "bitrix/google/gemma-4-26B-A4B-thinking",
+    "bitrix/bitrixgpt-5.6-transcribe",
+    "bitrix/embeddings",
+    "bitrix/bitrixgpt-6.0-diarization"
+   ],
+   "chatCompletions": {
+    "available": true,
+    "reason": null
+   },
+   "byok": {
+    "available": true,
+    "reason": null
+   },
+   "catalog": {
+    "total": 14,
+    "usable": 11,
+    "reference": "https://vibecode.bitrix24.tech/v1/models"
+   },
+   "docs": "https://vibecode.bitrix24.tech/docs-content/ai/chat/completions.md — vision (image_url parts), structuredOutputs (json_schema), streaming, tools, примеры",
+   "structuredOutputs": {
+    "models": [
+     "bitrix/bitrixgpt-5.5",
+     "bitrix/bitrixgpt-6.0-omni",
+     "bitrix/bitrixgpt-5.5-thinking",
+     "bitrix/bitrixgpt-5.6-agent",
+     "bitrix/bitrixgpt-6.0-agent"
+    ]
+   },
+   "embeddings": {
+    "available": true,
+    "reference": "https://vibecode.bitrix24.tech/v1/embeddings"
+   }
+  },
+  "webSearch": {
+   "available": true,
+   "endpoint": "https://vibecode.bitrix24.tech/v1/search",
+   "providers": [
+    {
+     "slug": "bitrix-search",
+     "name": "Bitrix AI-поиск",
+     "kind": "platform",
+     "cost": {
+      "basic": 2,
+      "advanced": 5,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": true,
+      "answer": true,
+      "citations": true,
+      "filters": false,
+      "score": false,
+      "publishedDate": false
+     }
+    },
+    {
+     "slug": "brave",
+     "name": "Brave Search",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": false,
+      "citations": false,
+      "filters": true,
+      "score": false,
+      "publishedDate": true
+     }
+    },
+    {
+     "slug": "exa",
+     "name": "Exa",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": true,
+      "citations": true,
+      "filters": true,
+      "score": true,
+      "publishedDate": true
+     }
+    },
+    {
+     "slug": "jina",
+     "name": "Jina DeepSearch",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": true,
+      "citations": true,
+      "filters": true,
+      "score": false,
+      "publishedDate": true
+     }
+    },
+    {
+     "slug": "linkup",
+     "name": "Linkup",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": true,
+      "citations": true,
+      "filters": false,
+      "score": false,
+      "publishedDate": false
+     }
+    },
+    {
+     "slug": "perplexity",
+     "name": "Perplexity Sonar",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": true,
+      "citations": true,
+      "filters": false,
+      "score": false,
+      "publishedDate": false
+     }
+    },
+    {
+     "slug": "tavily",
+     "name": "Tavily",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": true,
+      "citations": false,
+      "filters": true,
+      "score": true,
+      "publishedDate": true
+     }
+    },
+    {
+     "slug": "you-com",
+     "name": "You.com",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": true,
+      "citations": true,
+      "filters": true,
+      "score": false,
+      "publishedDate": true
+     }
+    },
+    {
+     "slug": "z-ai",
+     "name": "Z.AI Web Search",
+     "kind": "byok",
+     "cost": {
+      "basic": 0,
+      "advanced": 0,
+      "currency": "Vibes"
+     },
+     "supports": {
+      "streaming": false,
+      "answer": false,
+      "citations": false,
+      "filters": true,
+      "score": false,
+      "publishedDate": true
+     }
+    }
+   ],
+   "defaultProvider": "bitrix-search",
+   "streaming": true,
+   "docs": "https://vibecode.bitrix24.tech/docs/search",
+   "quickstart": "POST https://vibecode.bitrix24.tech/v1/search { query, search_depth?, provider?, max_results?, lang?, stream? }",
+   "promptForAgents": "Используй веб-поиск через POST /v1/search в VibeCode. Платформенный провайдер `bitrix-search` тарифицируется в Ꝟ; BYOK провайдеры (Tavily, Brave Search, Exa, You.com, Linkup, Perplexity Sonar, Jina DeepSearch, Z.AI Web Search) стоят 0 Ꝟ — оплата напрямую провайдеру. Глубина поиска: `search_depth` по умолчанию `basic`. `advanced` дороже — ставь его, только если в ответе `basic` нет нужных данных. Для многошагового исследования — POST /v1/research (см. webResearch в этом ответе). Полная документация — GET /docs/search."
+  },
+  "storage": {
+   "enabled": true,
+   "reference": "https://vibecode.bitrix24.tech/docs/storage",
+   "bytesUsed": 38730,
+   "costRateGbMonthVibes": "2.21",
+   "costRateGbEgressVibes": "1.8",
+   "costRateOps1kVibes": "0.05",
+   "supportedVisibilities": [
+    "PRIVATE",
+    "PUBLIC"
+   ],
+   "maxObjectSizeBytes": 5497558138880,
+   "uploadPaths": {
+    "small": "POST /v1/storage/objects/upload (multipart/form-data <10MB)",
+    "medium": "TEMPORARILY DISABLED (503 STORAGE_PRESIGNED_UPLOAD_DISABLED): POST /v1/storage/objects → presigned PUT → POST .../complete. Use the multipart path below for anything over 10MB.",
+    "large": "POST /v1/storage/objects/multipart/create → parallel PUT parts → POST .../multipart/complete (10MB до 5TB)"
+   },
+   "endpoints": [
+    "POST /v1/storage/objects",
+    "POST /v1/storage/objects/complete",
+    "POST /v1/storage/objects/upload",
+    "POST /v1/storage/objects/multipart/create",
+    "POST /v1/storage/objects/multipart/complete",
+    "POST /v1/storage/objects/multipart/abort",
+    "GET /v1/storage/objects",
+    "GET /v1/storage/objects/:key",
+    "HEAD /v1/storage/objects/:key",
+    "DELETE /v1/storage/objects/:key"
+   ],
+   "costLast7d": "0.00002128",
+   "projectedCost30d": "0.00009120",
+   "lastChargedAt": "2026-11-30T03:32:29.099Z",
+   "billingStatus": "paid"
+  },
+  "infraState": {
+   "frozen": false,
+   "reason": null,
+   "topupUrl": null
+  },
+  "docs": "https://vibecode.bitrix24.tech/v1/guide",
+  "errorCodes": {
+   "format": "{ success: false, error: { code: \"ERROR_CODE\", message: \"Human-readable description\" } }",
+   "reference": "https://vibecode.bitrix24.tech/docs/errors"
+  },
+  "changelog": {
+   "url": "https://vibecode.bitrix24.tech/docs/changelog",
+   "hint": "API changelog index: scheduled removals of old formats, a monthly archive and per-section history. Full entries (NEW / FIX / BC) are on per-day pages. Check here if an endpoint behaves unexpectedly or a method seems missing."
+  },
+  "type": "oauth_app",
+  "auth": {
+   "header": "X-Api-Key: <this-key> + Authorization: Bearer <session-token>",
+   "steps": [
+    "1. Server-side: GET oauth.authorizeUrl with redirect_uri and state, redirect following disabled; redirect the browser to the Location of the 302 response (that URL carries no app_key)",
+    "2. Exchange code for session token via oauth.tokenUrl",
+    "3. Call API with both headers"
+   ],
+   "gatewayInjected": {
+    "description": "For apps installed as a Bitrix24 placement and running behind BlackHole, the raw vibe_session_* briefly crosses the browser inside the signed but readable __init payload. Gateway redeems it, removes __init from the URL, and injects X-Vibe-Authorization: Bearer vibe_session_* on requests to the app server without exposing the token to app JavaScript, sessionStorage, or JSON. The retired HTML auto-submit no longer delivers the Vibe session as access_token; original Bitrix24 request bodies pass through unchanged. Bitrix24 credentials are stripped from those bodies when the receiving server's key or the subscribed app's key does not change Bitrix24 data, or when either cannot be resolved; see eventDelivery.note. Server-side BFF pattern (same as Cloudflare Access / Google IAP / AWS API Gateway).",
+    "header": "X-Vibe-Authorization: Bearer vibe_session_*",
+    "identity": "Inside the app server: GET https://vibecode.bitrix24.tech/v1/me with { 'X-Api-Key': '<this-key>', Authorization: req.headers['x-vibe-authorization'] }. Returns currentUser: { bitrixUserId, _note } (the B24 numeric user id of the OAuth-authorized end user; null when called without the bearer), plus top-level portal (domain), tariff, capabilities. Cache the result per token (24h TTL); on 401 redirect user back to placement.",
+    "docs": "https://vibecode.bitrix24.tech/docs/infra/app-runtime"
+   }
+  },
+  "currentUser": null,
+  "app": {
+   "title": "Дашборд продаж (версия 2)",
+   "id": "b2013777-1fa2-4681-a7ed-eeecbe27da94"
+  },
+  "placements": {
+   "available": true,
+   "registered": [],
+   "endpoints": [
+    "POST https://vibecode.bitrix24.tech/v1/placements/bind",
+    "POST https://vibecode.bitrix24.tech/v1/placements/unbind",
+    "GET https://vibecode.bitrix24.tech/v1/placements",
+    "GET https://vibecode.bitrix24.tech/v1/placements/available"
+   ],
+   "docs": "https://vibecode.bitrix24.tech/docs/apps/placements",
+   "bindPrerequisite": {
+    "subscriptionRequired": true,
+    "note": "Binding a placement requires a Bitrix24-side prerequisite that depends on the dispatch path. The dev-key path (the default once the app author holds a developer key) calls rest.application.embedding.add, which needs an ACTIVE Bitrix24 Marketplace subscription — a commercial tariff alone is NOT enough. The legacy OAuth path calls placement.bind, which needs a commercial Bitrix24 tariff. Without the prerequisite, POST /v1/placements/bind returns 403 B24_MARKET_SUBSCRIPTION_REQUIRED / B24_MARKET_TRIAL_USED (dev-key path) or 502 BITRIX_UNAVAILABLE \"REST is available only on commercial plans\" (OAuth path) — NOT a bug in your request. Remedy: have a portal admin activate the Marketplace subscription (or its free trial) on the portal, then retry the bind. A placement may ALSO require a matching scope on the Bitrix24 APPLICATION grant (not on the Vibecode API key): binding one the grant does not cover returns 403 PLACEMENT_APP_GRANT_MISSING, with the missing scope and the placements the application can bind in `details`. The grant is fixed when the application is installed — widen it by re-issuing the authorization key with that scope, or by creating an application that requests it up front. GET /v1/placements/available reports `requiredScope`, `requiresIconName` and `restBindable` per placement, so this is checkable before the call. A developer key that lacks the rest.developer scope is reported as 403 BOX_WEBHOOK_NOT_DEVELOPER_KEY, ahead of the account-access checks above — the scope is fixed when the key is issued, so granting its owner an admin role cannot widen it; the key has to be re-issued. A Bitrix24 refusal that names an unknown application is reported as 404 B24_EMBEDDING_APP_NOT_FOUND rather than 502: the local OAuth application is no longer installed on the account — recreate it and re-link the authorization key. A denial that survives a LIVE Marketplace subscription is reported as 403 B24_EMBEDDING_INSTALL_DENIED: what remains is the developer key owner's right to install local applications on the account. The subscription counts as live when Bitrix24 itself confirms it, and also when that check is unavailable but the account is already on record here as subscribed. With no live subscription on either source, the same denial stays 502 rather than naming a cause we could not read.",
+    "errorCodes": [
+     "B24_MARKET_SUBSCRIPTION_REQUIRED",
+     "B24_MARKET_TRIAL_USED",
+     "BITRIX_UNAVAILABLE",
+     "BOX_WEBHOOK_NOT_DEVELOPER_KEY",
+     "PLACEMENT_APP_GRANT_MISSING",
+     "PLACEMENT_OPTIONS_REQUIRED",
+     "PLACEMENT_NOT_REST_BINDABLE",
+     "B24_EMBEDDING_APP_NOT_FOUND",
+     "B24_EMBEDDING_INSTALL_DENIED"
+    ]
+   },
+   "runtime": {
+    "description": "How a placement-installed app receives authenticated requests. POST /v1/bitrix-handler with PLACEMENT 302-redirects the iframe to <appUrl>/?placement=…&member_id=…[&placement_options=<json>]&__init=<short-lived JWT>. For DETAIL_TAB / DETAIL_TOOLBAR placements the entity context (deal/lead/contact/company ID) arrives as `placement_options` JSON string — read via URLSearchParams.get('placement_options') + JSON.parse (BX24.placement.info() will not see it across the handler-redirect). The raw vibe_session_* briefly crosses the browser inside the signed but readable __init payload; Gateway redeems it on the first GET, removes __init from the URL, and injects X-Vibe-Authorization on subsequent requests without exposing the token to app JavaScript. The app server reads identity via GET /v1/me with that bearer.",
+    "authHeader": "X-Vibe-Authorization: Bearer vibe_session_*",
+    "identityCall": "GET https://vibecode.bitrix24.tech/v1/me with X-Api-Key: <your app key> + Authorization: Bearer <bearer-stripped-from-x-vibe-authorization>",
+    "legacyNote": "The pre-2026-05 HTML auto-submit contract that delivered the Vibe session as `access_token` is retired: the app server receives that session only in Gateway-injected X-Vibe-Authorization. Original Bitrix24 request bodies are different and pass through unchanged; on PUBLIC event handlers verify auth.application_token. Bitrix24 credentials are stripped from those bodies when the receiving server's key or the subscribed app's key does not change Bitrix24 data, or when either cannot be resolved; see eventDelivery.note.",
+    "handlerCheck": "Verify placement handlers via GET /v1/placements — a handler equal to the server's Black Hole URL (app-*.vibecode…) will NOT authenticate inside Bitrix24 (it loops on the login gate). Bind placements through the platform handler — it is exactly https://vibecode.bitrix24.tech/v1/bitrix-handler; POST /v1/placements/bind auto-corrects a Black Hole URL, but applications created before 2026-04-16 can carry a handlerUrl that is NOT the platform one, and binding with it is refused for a key that cannot change Bitrix24 data.",
+    "docs": "https://vibecode.bitrix24.tech/docs/infra/app-runtime"
+   }
+  },
+  "oauth": {
+   "authorizeUrl": "https://vibecode.bitrix24.tech/v1/oauth/authorize?app_key=vibe_app_***...",
+   "authorizeUrlNote": "Template URL — append required query params: state=<random 16-512 chars, your CSRF token, verify it on callback> and optionally redirect_uri=<your callback URL> and scope. Call it server-side with redirect following disabled and send the browser only to the Location of the 302 response. Never send this URL itself to the browser: it carries app_key.",
+   "requiredParams": {
+    "state": {
+     "required": true,
+     "minLength": 16,
+     "maxLength": 512,
+     "description": "Client-generated CSRF token. Generate a cryptographically random string, pass it here, verify the echoed value on your callback (RFC 6749 §10.12)."
+    },
+    "redirect_uri": {
+     "required": false,
+     "description": "Your callback URL. Must EXACTLY match (scheme, host, port AND path) a redirect URI registered on your app; defaults to the built-in /oauth/complete page when omitted."
+    },
+    "scope": {
+     "required": false,
+     "description": "Optional OAuth scope."
+    }
+   },
+   "tokenUrl": "https://vibecode.bitrix24.tech/v1/oauth/token",
+   "revokeUrl": "https://vibecode.bitrix24.tech/v1/oauth/revoke",
+   "callbackNote": "Pass redirect_uri with your callback URL",
+   "docs": "https://vibecode.bitrix24.tech/docs/keys-auth/oauth"
+  },
+  "oauthTutorial": {
+   "summary": "When building a new app, ask a few focused questions first — at most three — then show a short plan and start, do not over-interrogate. This is the full OAuth flow for multi-user apps: each user authorizes via Bitrix24 and sees their own data, so build a per-user sign-in.",
+   "steps": [
+    {
+     "step": 1,
+     "title": "Start authorization server-side",
+     "request": "GET https://vibecode.bitrix24.tech/v1/oauth/authorize?app_key=<your-key>&redirect_uri=http://localhost:3000/callback&state=<random-csrf-string>",
+     "note": "Call it from your backend with redirect following disabled and redirect the user's browser to the Location of the 302 response (that URL carries no app_key). The user signs in on Bitrix24, then is redirected back to your redirect_uri with code and state.",
+     "callbackExample": "http://localhost:3000/callback?code=<vibe-auth-code>&state=<your-state>",
+     "redirectUriRule": "redirect_uri must EXACTLY match one of your app's registered redirect URIs — scheme, host, port AND path are all compared. In production there is no localhost-any-port shortcut: a new app has only `http://localhost` registered (no port, path `/`), so register the callback you actually use (e.g. the `http://localhost:3000/callback` above, or `https://yourapp.com/callback`) under Apps → <your app> → Redirect URIs first — otherwise authorize returns 400 INVALID_REDIRECT_URI. (Local dev backend only: any http://localhost port/path is accepted when a `http://localhost` entry is registered.)"
+    },
+    {
+     "step": 2,
+     "title": "Exchange code for session token",
+     "request": "POST https://vibecode.bitrix24.tech/v1/oauth/token",
+     "headers": {
+      "Content-Type": "application/json"
+     },
+     "body": {
+      "app_key": "<your-key>",
+      "code": "<code-from-callback>",
+      "redirect_uri": "http://localhost:3000/callback"
+     },
+     "responseExample": {
+      "success": true,
+      "access_token": "vibe_session_***",
+      "user": {
+       "id": "123",
+       "name": "User Name"
+      },
+      "expires_in": 86400
+     },
+     "note": "Save access_token — valid for 24 hours."
+    },
+    {
+     "step": 3,
+     "title": "Call API with both headers",
+     "request": "GET https://vibecode.bitrix24.tech/v1/deals",
+     "headers": {
+      "X-Api-Key": "<your-key>",
+      "Authorization": "Bearer <access_token>"
+     },
+     "note": "Both X-Api-Key and Authorization headers required for every API call."
+    },
+    {
+     "step": 4,
+     "title": "Revoke session (optional)",
+     "request": "POST https://vibecode.bitrix24.tech/v1/oauth/revoke",
+     "headers": {
+      "Authorization": "Bearer <access_token>"
+     },
+     "responseExample": {
+      "success": true,
+      "revoked": true
+     }
+    }
+   ],
+   "placementIdentity": {
+    "note": "The standalone authorize flow above is TOP-LEVEL only — the Bitrix24 consent page sends X-Frame-Options and cannot open inside a placement (iframe). To get a vibe_session for the current user when your app is opened as a placement, pick by how your app is hosted:",
+    "blackHole": "Hosted on Black Hole: the placement POST to /v1/bitrix-handler mints the session and the Gateway injects X-Vibe-Authorization automatically — nothing to exchange (see /docs/infra/app-runtime).",
+    "selfHostedViaCode": "Self-hosted (your own appUrl, registered through Vibe): the placement POST to /v1/bitrix-handler 302-redirects to <appUrl>/?code=<one-time>&placement=…&member_id=…; exchange the code with POST https://vibecode.bitrix24.tech/v1/oauth/token { app_key, code, redirect_uri } where redirect_uri EXACTLY equals your configured appUrl.",
+    "selfHostedOwnHandler": "Self-hosted with your OWN Bitrix24 app/handler (the placement POST lands on your server): exchange the per-user Bitrix24 token directly via POST https://vibecode.bitrix24.tech/v1/oauth/placement-session { app_key, access_token, member_id, domain } (optional refresh_token, expires_in). Server-to-server; the session token never reaches the browser."
+   }
+  },
+  "quickstart": {
+   "step1": "GET https://vibecode.bitrix24.tech/v1/deals — list deals via entity API",
+   "step2": "POST https://vibecode.bitrix24.tech/v1/batch — combine up to 50 entity calls in 1 request",
+   "step3": "GET https://vibecode.bitrix24.tech/v1/guide — full API reference"
+  },
+  "eventDelivery": {
+   "description": "A Black Hole server backed by an OAuth app can receive Bitrix24 portal events (e.g. ONTASKADD) server-side, in real time — no polling.",
+   "available": true,
+   "manage": "POST /v1/infra/servers/:id/event-subscriptions, GET /v1/infra/servers/:id/event-subscriptions, DELETE /v1/infra/servers/:id/event-subscriptions/:subId",
+   "appSideContract": [
+    "Events arrive as a standard Bitrix24 event POST (application/x-www-form-urlencoded) at the appPath you choose on your app.",
+    "Verify auth[application_token] in the body against your app's application_token.",
+    "Reply 2xx; the platform retries on failure and wakes a sleeping server."
+   ],
+   "note": "Bitrix24 credentials are removed from the forwarded body when the key that owns the receiving server, or the OAuth-app key of the subscribed app, does not change Bitrix24 data — and also when either of them cannot be resolved (deleted or revoked key, app without an active OAuth key). `auth[access_token]` and `auth[refresh_token]` are then absent while `auth[application_token]`, `auth[user_id]` and the event payload stay. Two consequences: a business-process robot that waits for an answer cannot be completed (answering it is a Bitrix24 write), and an event raised by a user whom the server access policy does not admit is not delivered at all. To receive credentials again, switch BOTH keys to read+write.",
+   "reference": "https://vibecode.bitrix24.tech/docs/infra/event-subscriptions"
+  },
+  "schemaDiscovery": {
+   "description": "You are calling with an OAuth-app key (vibe_app_*) but no user session (no Authorization: Bearer). Live field metadata (standard B24 fields + custom UF fields) is portal-specific and requires a portal token, so /v1/<entity>/fields and /v1/userfields/* return 401 TOKEN_MISSING without one.",
+   "staticSchema": {
+    "note": "The STANDARD static field contract (types, readonly, nullable, enum, required, createOnly, importable) needs NO session — read it here. Human-readable field labels + live/custom UF still need a portal token.",
+    "reference": "https://vibecode.bitrix24.tech/v1/guide",
+    "field": "data.entities[].fieldsDetailed"
+   },
+   "liveFields": {
+    "note": "LIVE fields + custom UF require a portal token. Two ways to get one:",
+    "withSession": "Complete OAuth (GET /v1/oauth/authorize -> POST /v1/oauth/token) and send Authorization: Bearer <session> alongside X-Api-Key.",
+    "headless": "For headless/single-user automation, use a personal key (vibe_api_*) — it authenticates with X-Api-Key alone, no Bearer, and serves /fields + /userfields directly.",
+    "endpoints": [
+     "/v1/<entity>/fields",
+     "/v1/userfields/<entity>"
+    ]
+   },
+   "reference": "https://vibecode.bitrix24.tech/docs/keys-auth"
+  },
+  "deployment": {
+   "available": true,
+   "_summary": "Деплой через REST. Контракт зависит от kind целевого сервера — см. standalone (Black Hole VM) и galaxyApp (galaxy-контейнер) ниже; определяй по GET /v1/infra/servers/:id.kind.",
+   "servers": 1,
+   "requiredFields": {
+    "POST /v1/infra/servers": [
+     "provider",
+     "name",
+     "plan"
+    ]
+   },
+   "requiredFieldsNote": "requiredFields выше — обязательные поля создания БЕЗ source; region необязателен и по умолчанию выбирается провайдером. STANDALONE-VM эта форма даёт при явном placement:\"dedicated\" или когда размещение резолвится в standalone — на galaxy-размещении она даёт ПУСТОЙ galaxy-слот с next:\"deploy\" (см. deployment.galaxyApp.newAppPlacement). На galaxy-портале source-at-create требует name + source + runtime; start обязателен кроме static — provider/plan/region НЕ нужны; см. deployment.galaxyApp.requiredFields.create.",
+   "_rules": [
+    "Deploy rules are now per-kind — see deployment.standalone._rules (Black Hole VM) and deployment.galaxyApp._rules (galaxy app). Detect the contract via GET /v1/infra/servers/:id.kind."
+   ],
+   "resolvedDeployMode": "both",
+   "galaxyEnabled": false,
+   "standalone": {
+    "_summary": "Black Hole VM — выделенный сервер, деплой в два шага (create -> deploy).",
+    "reuseTarget": {
+     "serverId": "15dda726-56f2-4a67-b5af-040fad997f2c",
+     "kind": "STANDALONE",
+     "action": "deploy",
+     "createRequired": false
+    },
+    "checklist": [
+     "STANDALONE DEPLOY CHECKLIST — complete every step IN THIS ORDER; do not skip one:",
+     "REUSE: if the create response carries reused: true, NO new server was created — the id, name and status belong to the server this application is ALREADY bound to. Read the top-level warnings[] and GET /v1/infra/servers/<id> BEFORE you deploy: a deploy REPLACES whatever runs there.",
+     "1. Read every rule in deployment.standalone._rules (below).",
+     "2. Reuse server 15dda726-56f2-4a67-b5af-040fad997f2c: GET /v1/infra/servers/15dda726-56f2-4a67-b5af-040fad997f2c; do not create another server. Confirm what runs there before replacing it. Check its saved sleepAfterMinutes and choose the workload policy before deploy. ",
+     "3. BEFORE packaging, add the favicon to your app HTML <head>: <link rel=\"icon\" href=\"/_gw/icon\"> — a platform-served, same-origin path resolved by the gateway (no server id needed). Do NOT ship your own static favicon file — it cannot be changed via the platform UI. The icon itself is uploaded in step 7.",
+     "4. Package the app archive (now containing the favicon <link>).",
+     "5. Inspect the reused server state: provisioning — wait; running with CONNECTED — deploy; sleeping — deploy to this same id (the deploy path handles wake); stopped — start this server through its lifecycle endpoint, then wait for running with CONNECTED. For error, read provisionError and follow its recovery guidance; do not create a replacement automatically.",
+     "6. Deploy: POST /v1/infra/servers/<id>/deploy { source, runtime, install, start, displayName, description, ... } — omit start for runtime \"static\" (the platform serves extractTo with nginx and SPA fallback); otherwise it is required. ALWAYS pass displayName (human-readable app name) and description so the Bitrix24 catalog card shows an adequate name, not the slug.",
+     "7. Generate an SVG app icon (≤256 KB, no scripts / event handlers / external references) and upload it: POST /v1/infra/servers/<id>/icon (multipart/form-data, field file, type image/svg+xml). This ONE upload drives BOTH the /_gw/icon favicon (step 3) and the Bitrix24 catalog icon; a later re-upload updates both, no rebuild.",
+     "COMPLETION: a 200 from /deploy is NOT the finish line — the deploy is complete ONLY after step 6 (displayName + description) AND step 7 (icon upload) both succeed, every warning actually returned (including an auto-sleep warning, when present) has been read, and the selected sleep policy matches the workload duration and schedule. The /deploy response returns a `warnings[]` entry naming whatever is still missing — plus a separate entry when a displayName/description you SENT was not applied because that field was already set; read them and finish the missing step before reporting the app as deployed."
+    ],
+    "_rules": [
+     "First use deployment.standalone.reuseTarget when present: inspect and deploy to that exact server id. Otherwise check capabilities.servers.create before creating. If create.available is false, follow userMessage and alternatives; do not retry create with other names, keys, providers or plans.",
+     "REUSE: if the calling key already backs an application whose server slot is filled, a create returns THAT existing server (201, reused: true, requestedName echoed, plus a top-level warnings[] entry) instead of minting a new one — the name you requested is NOT part of that decision. Read `reused` before you deploy: a deploy REPLACES whatever runs on that server.",
+     "GATE: server must be RUNNING + blackholeStatus=CONNECTED + mode=BLACKHOLE before deploy. The create -> poll GET /v1/infra/servers/:id for CONNECTED -> deploy ritual is CORRECT for this kind (auto-wakes SLEEPING, auto-repairs DISCONNECTED/stale-CONNECTED; else 409 SERVER_NOT_READY).",
+     "PIPELINE (systemd orchestrator): runtime install (when requested) -> stop -> clean -> download/extract to /opt/app -> remove_uploaded_archive -> flatten -> install -> env write -> platform_env (platform-owned .vibe-platform.env carrying PORT) -> preStart (optional) -> service_user (chown /opt/app to the unprivileged app account) -> systemd unit -> start -> healthcheck -> app_root (only when healthPath is not \"/\", see SERVE THE APP AT \"/\").",
+     "RUNTIME FAILURE BOUNDARY: when runtime is requested, it finishes before the deploy issues stop, clean, source download/extraction, or app-tree/.env changes. A runtime error or transport throw therefore leaves those deploy stages untouched. The root runtime script itself can still change host dependencies, so this is NOT an atomic/transactional deploy and does not guarantee uninterrupted liveness. After runtime succeeds, a later failure may leave the unit stopped; the previous version is never restarted automatically. A clean deploy moves the previous app tree aside when it can (no room for a second copy or a failed move wipes it instead; a symlinked extractTo is left in place) and keeps it until the flatten step completes; on a failure before that point it tries to move a moved tree back over the same server connection (a failed move-back is not reported in the deploy response); after flatten the new tree is accepted and later failures leave it in place. When the outcome of a started archive delivery is unknown the previous tree is NOT moved back: it stays in <extractTo>.vibe-prev and the next deploy deletes it first.",
+     "FIELDS HONORED: systemd (default true), serviceName (default \"app\" -> {serviceName}.service), preStart (e.g. \"cd /opt/app && npx prisma migrate deploy\"), healthPath, cleanDeploy (default true, replaces /opt/app: the previous tree is moved to /opt/app.vibe-prev, or wiped when it cannot be moved, and deleted after flatten), extractTo (default /opt/app), hardening (\"auto\" default | \"off\"), dataDirs (up to 8 persistent directories outside extractTo the app must write, e.g. [\"/opt/data\"]), dataDirsRecursive (default false). start must be single-line.",
+     "APP RUNS UNPRIVILEGED: the deployed app process runs as the dedicated non-root account \"vibeapp\" (it owns /opt/app, plus every directory you listed in dataDirs), with NoNewPrivileges / ProtectSystem / ProtectHome and an empty capability set — an RCE in your app no longer owns the VM. The agent, and your install/preStart/exec commands, still run as root (no sudo needed there). Consequences to design for: the app can write inside /opt/app (and $HOME points there) and inside the directories you declared in dataDirs, but NOT elsewhere on the system; binding a port below 1024 works only because the platform grants CAP_NET_BIND_SERVICE for the port you declared; a database reachable only through a root-owned unix socket (MySQL auth_socket) will refuse the app. If the app cannot start this way the deploy AUTOMATICALLY reverts it to running as root and finishes with a warning step — nothing breaks, but you get root back. The revert is machine-readable: the \"hardening\" step carries hardeningRollback \"completed\" (unit and ownership of extractTo are back on root) or \"incomplete\" (the revert did not finish — the app may still be on the hardened unit), and on a FAILED deploy the same value is lifted to error.hardeningRollback. That value describes the unit and extractTo ownership ONLY. Absent means no revert was attempted; whether isolation was applied at all is answered by the \"service_user\" step. Pass \"hardening\": \"off\" to skip the attempt outright (nginx as the start command, MySQL over the root socket, Docker-driven starts).",
+     "PERSISTENT STATE OUTSIDE /opt/app: once a clean deploy passes the flatten step, nothing of the previous extractTo remains (a symlinked extractTo excepted: the archive lands over its old files), so durable data (a database file, uploads, a seed marker) belongs in a directory such as /opt/data. That directory is created by root — by your install or preStart step, or by the platform — so on a hardened deploy the app cannot write it until you DECLARE it: send \"dataDirs\": [\"/opt/data/state\"] (or your own path under /opt, /srv or /var/lib) and the platform creates it and hands it to \"vibeapp\" on every deploy, mirroring the hand-back if hardening is rolled back. The directory itself is handed over, not its contents, which is enough for the app to create its own files; add \"dataDirsRecursive\": true only when the app must rewrite files root already put inside. SECURITY: whoever owns a directory can delete or replace ANY file in it — so do not declare a directory that holds scripts you later run as root (e.g. a restore script you launch through /exec) or credentials the app is not meant to touch. Keep those somewhere you did not declare — that is why the example names the dedicated /opt/data/state subdirectory rather than /opt/data itself, which the documented recipes use for root-run scripts and a mode-0600 credential file. Operating-system state directories (/var/lib/dpkg, /var/lib/systemd, /var/lib/docker and the like) are refused outright. A bad path is refused with 400 INVALID_DATA_DIRS before the deploy starts.",
+     "SERVE THE APP AT \"/\": Bitrix24 opens the app at its appUrl, which the platform fills with the bare subdomain origin (https://<sub>.<domain>) — no path. Extract the bundle so \"/\" serves it and leave healthPath at its \"/\" default. A non-root healthPath (bundle under /myapp/, a framework basePath/baseURL) makes the healthcheck pass on a path the placement iframe never opens — so if the app does NOT also answer on \"/\", the deploy is green and the app is broken inside Bitrix24. Probing a subpath while the UI still lives at the root (healthPath \"/health\" on an app served at \"/\") is a normal, correct shape — leave it alone. If a subdirectory is genuinely unavoidable, fix BOTH halves: deploy there AND set the application's appUrl to the same subpath via PATCH /v1/apps/<id> (a subpath in appUrl is supported; resolve <id> via GET /v1/apps, matching on appUrl). KNOWN LIMITATION of that second option, which is why \"/\" is preferred and not merely tidier: after a viewer logs in, the gateway returns them to the subdomain ROOT, not to the subpath — so a subpath app lands on its own 404 on the first visit of each session, and a hash-router additionally loses location.hash through the wake screen. POST /v1/infra/servers/:id/deploy returns a `warnings[]` entry when it sees a non-root healthPath against a root-only appUrl on THIS server — act on it ONLY if the app does not also serve \"/\"; otherwise ignore it. Creation responses (POST /v1/infra/servers, with or without source) do not carry this check. VERIFIED, NOT ASSUMED: with a non-root healthPath the deploy probes \"/\" as well, after the healthPath probe passes. A 5xx at \"/\" FAILS the deploy — a light health endpoint answering 200 must not certify an app whose real page crashes. A 4xx passes with an `app_root` warning step, because an API-only backend legitimately serves nothing at the root. With the default healthPath \"/\" nothing extra runs and no `app_root` step is emitted. Both probes (and the GALAXY_APP in-container probe) send a browser Accept header (text/html first, */* last), the way Bitrix24 opens the app: an app that answers a browser and an API client differently is judged by its browser answer.",
+     "AGENT SLOT IS REFUSED: a server that belongs to an AI agent (its own machine) does NOT accept an application deploy — the call returns 403 AGENT_SLOT_DEPLOY_FORBIDDEN. A deploy REPLACES what runs there, so accepting it would overwrite the agent and leave it silent while still reporting as running. Redeploy the AGENT from its own card (\"Retry\"), or create a separate server for the application. Managed bots are NOT affected — deploying their own code through this endpoint is their supported path. The reuse paths follow the same rule: a create that would otherwise reuse an existing server never picks an agent slot, it mints a fresh server instead.",
+     "DEPLOY OUTCOME (lost connection): do NOT re-send POST /deploy blind — a second run can land over an application that is already live. For STANDALONE, the operation id is opened before the pipeline and arrives in X-Vibe-Operation-Id, the first SSE event: operation frame, and the terminal body. For GALAXY_APP, it is opened only after the per-app mutex is acquired, at the first step, and arrives in X-Vibe-Operation-Id plus the terminal JSON body; there is no early SSE id. With an id, read GET /v1/infra/operations/<operationId>. Without one, read GET /v1/infra/servers/<serverId>/operations?limit=5, which lists this exact API key's newest runs. Outcomes report running | succeeded | failed | unknown plus the last observed step and stay readable for 7 days. A missing id or record NEVER proves the deploy did not start: reconcile the server and logs before deciding. If the deploy reports a transport reason such as GATEWAY_UNREACHABLE, DEPLOY_CONNECTION_TERMINATED, DEPLOY_TIMEOUT or DEPLOY_TUNNEL_STALE, follow error.hint. If a later call confirms EXEC_BUSY, use that error's kind-specific hint and judge «is something running» by error.hint.holder in that same 409, not by the operation list, which only ever shows YOUR api key's runs; then repeat the read-only outcome/server checks before retrying.",
+     "STANDALONE EXEC MUTEX RECOVERY: after a later deploy/exec confirms EXEC_BUSY, decide by error.hint.holder in that SAME 409 — it names the operation holding the lock regardless of which api key started it. A holder present means an operation IS running: wait, do not force-release. NO holder is NOT the mirror proof: that read is fail-open, so an unreadable holder looks exactly like an absent one. Absence permits a normal retry after Retry-After; force-release needs INDEPENDENT confirmation that the server is idle (GET /v1/infra/servers/<serverId> plus the logs), and only then POST /v1/infra/servers/<serverId>/unstick. That endpoint refuses only while a lock is OBSERVED, and the verdict turns on TWO axes — the TTL of the holder row and its op: a live local lock or a live holder row answers 409 OPERATION_IN_PROGRESS (the command is provably running); a holder row that outlived its own TTL is recovered without force ONLY for op=exec, whose TTL comes from its own command deadline — that is the leaked mutex the endpoint exists to clear, while an expired deploy, harden or lifecycle row answers 409 too, because those legitimately outlive a 900 s lock TTL and releasing one would admit a second deploy beside the live one; NO holder row at all also answers 409, because that row is written best-effort and its absence never disproves a live command. force=true overrides every refusal, and with no lock observed at all there is nothing to refuse. The operation list does NOT answer this question: it is scoped to the calling api key, so an operation started by another key of the same portal is absent from it and an empty list is not proof that the server is idle. Then repeat the read-only operation, server and log checks before retrying.",
+     "BASE VERSION (do not overwrite a teammate): the deploy body takes `baseVersionId` (\"vN\") — the source version your working copy came from. When the depot has moved past it, i.e. somebody deployed after you took your copy, the deploy is REFUSED with 409 SOURCE_VERSION_STALE carrying latestVersionId and a download link, instead of silently replacing their work. On a server whose owner has assembled a DEVELOPMENT TEAM the field is REQUIRED as soon as the depot holds any version: a deploy without it answers 409 BASE_VERSION_REQUIRED, also naming the current version. Working order on such a server: read GET /v1/infra/servers/:id/sources (field currentVersionId) or download a version (the download response echoes versionId), keep that value, apply your changes on top of THAT code, then send it back as baseVersionId. Two things NOT to do on either refusal: do not re-send the same body with the field removed — on a team server it is refused again, and on a solo server it means \"overwrite whatever is there, unconditionally\"; and do not raise the number by hand to whatever the refusal reported — the value must name the code you actually built on, or the guard certifies a merge that never happened.",
+     "RUNTIME DIAGNOSTICS: a successful runtime install can still end with the `runtime` step at `status: \"warning\"` — the install SUCCEEDED and the deploy is a success, but the install script reported how it got there (a package source moved aside to keep apt readable, a repository skipped in favour of a verified fallback, a parking left for the next run). The lines are in that step's `stdout` in `data.steps[]`, and a pointer entry appears in the top-level `warnings[]`. Most of these conditions are transient and settle on the next deploy; read the lines rather than assuming the machine needs manual repair.",
+     "SOURCE: source.content OR source.url OR source.versionId.",
+     "AUTO-SLEEP POLICY: create and deploy responses expose the saved effective `sleepAfterMinutes`; an ordinary API-created standalone server defaults to 60 minutes. Incoming HTTP traffic through Black Hole and SSH activity reset the idle timer, but cron, background work and outbound-only traffic do not. For work at fixed times, if Scheduled Wake is enabled for this portal, create an enabled recurring wake schedule with POST /v1/infra/servers/<id>/wake-schedules; a schedule only wakes the server, so work without incoming activity must still finish before the idle timeout. Continuous or longer work needs a deliberate always-on policy: use a non-preemptible plan and PATCH /v1/infra/servers/<id>/sleep {\"sleepAfterMinutes\":null}. An `AUTO-SLEEP POLICY:` deploy warning means the start-of-deploy snapshot had a finite timer, no enabled wake schedule, and was not an agent/bot protected by the idle-sleep guard; read it and choose the mode that matches the workload before declaring the deploy complete.",
+     "SOURCE URL RELIABILITY: for a STANDALONE source.url the platform normally downloads the archive itself and relays bounded chunks through the existing tunnel, so source availability no longer depends on that VM's internet route. Download acquisition gets up to 4 attempts inside a shared 5-minute budget; permanent URL-policy, HTTP, size, integrity and extraction failures are not retried. A saturated relay is refused AFTER any requested runtime has succeeded but BEFORE stop/clean, with a retryable DEPLOY_FAILED whose error.causeCode is DOWNLOAD_RELAY_BUSY. The successful root runtime may already have changed host dependencies and is not rolled back. Other download failures keep the top-level DEPLOY_FAILED code and add stable error.causeCode, error.retryable and error.attempts fields; branch on those fields, never on message text. During agent rollout an enrolled policy-v1 VM fallback asks supporting agents for the same four-attempt/five-minute policy, while markerless old agents retain a two-attempt compatibility path. When the default-off kill switch disables relay, the historical VM fallback has no policy-v1 URL allowlist, uses two outer attempts and keeps its 600-second timeout and raw legacy error contract.",
+     "CATALOG NAME + DESCRIPTION (required step): ALWAYS pass `displayName` (human-readable app name, 2–100 chars) and `description` (short, what the app does) on deploy — they become the app name and description on the Bitrix24 catalog card. Without a human-readable displayName, catalog publication waits until a name is set. A missing description or icon produces a warning and publication can proceed — act on it. NB these fields SEED, they do not rename: a deploy writes displayName only while it still equals the slug and description only while it is empty, so a value that conflicts with an already-set one is NOT applied — the response says so in a separate warning, and renaming goes through PATCH /v1/infra/servers/:id.",
+     "APP ICON + FAVICON (required step): (a) browser-tab favicon — add <link rel=\"icon\" href=\"/_gw/icon\"> to your app HTML. This is a platform-served, same-origin path (reserved /_gw/* namespace, resolved by the gateway from the app subdomain — no server id needed) that always serves the CURRENT uploaded icon; a later re-upload updates the favicon on its own within ~5 min, no rebuild. Do NOT ship your own static favicon file — it cannot be changed via the platform UI. (b) generate an SVG (≤256 KB, no scripts, event handlers or external references) and upload it via POST /v1/infra/servers/:id/icon (multipart/form-data, field file, type image/svg+xml). The SAME upload drives BOTH the Bitrix24 catalog card AND the /_gw/icon favicon.",
+     "CREATE: POST /v1/infra/servers requires provider, name and plan. Region is optional — omit it to use the provider default; an explicit region is honoured (a real cloud VM; name is a lowercase-Latin slug matching ^[a-z][a-z0-9-]*$ — put a human-readable label in the optional displayName). Two-step create -> poll-for-CONNECTED -> deploy. IDEMPOTENCY: pass an optional Idempotency-Key header (1-255 chars [A-Za-z0-9_.:-], scoped to your API key) so a retry after a lost response replays the SAME server (201 + Idempotent-Replayed: true header) instead of provisioning a second billable VM; on replay ssh.privateKey/password are null (save them from the first response). The replay lasts 15 minutes from the create; past that the key answers 409 IDEMPOTENCY_KEY_ALREADY_USED and its message says whether the server was deleted or still exists. A FIRST create on galaxy placement is not protected (the key is not reserved there), but a key already spent by a standalone create is refused on galaxy too.",
+     "LIFECYCLE: full VM set applies (start/stop/wake/reboot/sleep-now/sleep/refresh + access-policy + port PATCH).",
+     "PORT: app listens on the configured port (3000 default); the Black Hole tunnel proxies to it on the dedicated VM. The platform TELLS the app that port in the PORT environment variable, so `listen(process.env.PORT)` works without passing env.PORT yourself. PORT is platform-reserved: it is delivered in a platform-owned .vibe-platform.env that the systemd unit loads AFTER your own .env (your .env is never read or rewritten), so a conflicting env.PORT you send is overridden and the deploy response carries a warnings[] entry saying so. With \"systemd\": false you own the unit, so the platform writes that file but nothing loads it — add EnvironmentFile=-<extractTo>/.vibe-platform.env after your own .env line, or your env.PORT keeps winning (the deploy response says which case you are in).",
+     "CLIENT TIMEOUT: deploy (and the wake it may trigger) can legitimately hold the HTTP connection for minutes. The platform window is 660 s; set your HTTP client headers/idle timeout to >= 690 s (strictly above the window — equal races it). Node fetch/undici defaults to 300 s and dies mid-deploy with an opaque `fetch failed` (cause UND_ERR_HEADERS_TIMEOUT), losing the platform response.",
+     "STREAMING: deploy and exec return JSON by default — safe for AI agents/MCP. Pass ?stream=true only when you actively need an SSE stream.",
+     "APP AUDIENCE: preserve the current accessPolicy, users, departments, share links, access tokens or network exposure during deploy and redeploy. A code or deploy request is NOT consent to change audience; application-side filters do not authorize broader platform access. NEVER restore PORTAL or earlier broad access after a human restricts it.",
+     "ACCESS RECOVERY: Access denied, a failed access check or a successful healthcheck does not authorize audience expansion. Explain the exact proposed change to the owner or another authorized human and await human approval; apply only the exact approved change, rechecking current permissions before retry. Until approval, keep access unchanged. Continue permitted deploy and read operations. Do not invent an approval endpoint: use only the approval workflow actually advertised by the API, or ask the human to review access in the platform UI.",
+     "APPROVAL WORKFLOW: on AUDIENCE_APPROVAL_REQUIRED (409), access is unchanged. Present error.details.approvalUrl and the exact proposed operation for human approval. Recover your own status through GET /v1/infra/servers/:id/audience-proposals/:proposalId; cancel through POST to its /cancel path. API keys cannot approve. Retry approvalId with the same credential, target and exact operation. Stale, expired or consumed receipts are refused.",
+     "CREDENTIALS AND NETWORK: token-mint retry uses the exact absolute expiresAt from retryOperation, omitting ttlSeconds. Bodyless bearer refresh preserves expiry and audience. API OPEN is refused with DIRECT_NETWORK_CHANGE_REQUIRES_HUMAN; direct network exposure requires the verified human cabinet. OPEN_MODE_DISABLED means OPEN is off platform-wide: nobody can open it, the cabinet included — use exec/upload/logs instead.",
+     "SECURITY: NEVER change accessPolicy without EXPLICIT user confirmation. Default is OWNER_ONLY; changing to PORTAL/AUTHENTICATED/PUBLIC exposes the app to other users (privilege escalation). accessPolicy lives at PATCH /v1/infra/servers/:id/access-policy — a bare PATCH /v1/infra/servers/:id is the rename endpoint, which takes {displayName} (required) plus an optional {description}.",
+     "ROBOTS.TXT: exact GET/HEAD /robots.txt is a conditional platform-controlled exception to app-owned paths. A deploy may serve it only when accessPolicy PUBLIC has a live tunnel and returns either 304 or 200 with a valid text/plain media type (parameters allowed); GET must have a complete non-empty body no larger than 1 MiB. Credentials do not bypass the policy gate. Every other policy, missing/unknown server info or tunnel, unsupported method, status/media type, empty/incomplete/oversize body uses the fail-closed gateway fallback: HTTP 200 text/plain \"User-agent: *\\nDisallow: /\\n\", without waking the server. The /_gw/* prefix and /tunnel remain platform-reserved.",
+     "APP AUTH TO VIBE V1: if the deployed app itself calls the Vibe V1 API (e.g. /v1/deals, /v1/users), it needs its OWN key — the platform injects NONE. The user mints a personal vibe_api_ key in the \"Keys\" section (/keys; READONLY + minimal scopes for a read-only app), passes it via the deploy env (e.g. env: { VIBE_API_KEY: \"<key>\" }), and the app reads process.env.VIBE_API_KEY and sends it as X-Api-Key on every /v1/* call. There is NO auto-generated per-server \"VIBE_KEY\" — a 401 (MISSING_API_KEY / INVALID_API_KEY) from the app means it carries no valid key, not a tariff problem. A personal key reads Bitrix24 as its owner, so keep accessPolicy OWNER_ONLY unless every viewer should see the owner's data. If the app is EMBEDDED in a Bitrix24 placement and shows per-user data, use the transparent-auth flow (an OAuth vibe_app_ key + forwarded X-Vibe-Authorization) instead — see /docs/infra/app-runtime.",
+     "Successful POST /deploy with an OAuth-app key adds this reminder to warnings (SSE: done.warnings): APP AUTH: The deploy request key is not automatically copied into the application environment; application access to Bitrix24 has not been verified by this deploy. For per-user calls, send the key of the same OAuth application that issued the session as X-Api-Key and forward incoming X-Vibe-Authorization as outgoing Authorization. For headless calls, explicitly supply a personal key through env with minimal scopes and keep the server access policy OWNER_ONLY. BITRIX_API_KEY and BITRIX_API_BASE_URL are client-chosen variable names, not automatically created by the platform. See /docs/infra/app-runtime.",
+     "SHOW IN BITRIX24: Before first deploy read GET /v1/infra/servers/:id if it exists; else read application.showInBitrix24 in GET /v1/me. Application YES/NO is the human's wizard choice: do not ask or pass showInBitrix24; new servers inherit it. If a request contradicts it, ask ONE question naming both. For NOT_CHOSEN with b24CatalogSync.itemId=null (new apps start here), ask ONE separate question: \"Should employees see this app in Bitrix24, with a catalog card and an app chat?\" Skip if already signaled: \"for customers\", \"do not show in Bitrix24\", \"without a chat\" means false; \"for employees\", \"show in Bitrix24\" means true. Pass the boolean as showInBitrix24 in deploy (or one-shot galaxy create) only while NOT_CHOSEN with no card; omit without an answer or for YES/NO. After deploy report ONE line: shown, hidden or queued from server state, and where to change it: dashboard or POST /v1/infra/servers/:id/b24-catalog/publish or POST /v1/infra/servers/:id/b24-catalog/hide. This choice does not authorize changing accessPolicy, grants or links; preserve access."
+    ],
+    "requiredFields": {
+     "create": {
+      "provider": "required",
+      "name": "required — slug: lowercase Latin, must match ^[a-z][a-z0-9-]*$ (2-63 chars); e.g. a Cyrillic or uppercase name is rejected with 400 INVALID_REQUEST. Put a human-readable label in the optional displayName field instead.",
+      "plan": "required",
+      "region": "optional — omit to use the provider default; an explicit region is honoured"
+     },
+     "deploy": {
+      "source": "content | url | versionId"
+     }
+    }
+   },
+   "howToTellKind": "GET /v1/infra/servers/:id -> field `kind` (STANDALONE -> use the standalone contract; GALAXY_APP -> use the galaxyApp contract). GET /v1/infra/servers lists kind per server.",
+   "primary": "standalone",
+   "limits": {
+    "execTimeout": 600,
+    "uploadInlineMax": "96MB",
+    "uploadInlineMaxArchive": "72MB",
+    "uploadUrlMax": "500MB",
+    "concurrentControlOps": 10,
+    "logsLinesMax": 500,
+    "inlineDeployConcurrency": {
+     "cap": 2,
+     "scope": "backend-wide",
+     "errorCode": "DEPLOY_BACKEND_BUSY",
+     "errorStatus": 429,
+     "retryAfterSeconds": 30,
+     "alternatives": [
+      "POST /v1/infra/servers/:id/deploy with {source:{url}} — STANDALONE always; GALAXY_APP where link deploys are enabled for you, and the url must address the platform source storage",
+      "POST /v1/infra/servers/:id/deploy with {source:{versionId}} — STANDALONE always; GALAXY_APP where link deploys are enabled for you"
+     ]
+    }
+   },
+   "preview": {
+    "available": true,
+    "docs": "https://vibecode.bitrix24.tech/docs-content/infra/access-tokens.md"
+   },
+   "sections": {
+    "overview": "https://vibecode.bitrix24.tech/docs/infra",
+    "providers": "https://vibecode.bitrix24.tech/docs/infra/providers",
+    "servers": "https://vibecode.bitrix24.tech/docs/infra/servers",
+    "lifecycle": "https://vibecode.bitrix24.tech/docs/infra/lifecycle",
+    "access": "https://vibecode.bitrix24.tech/docs/infra/access",
+    "deploy": "https://vibecode.bitrix24.tech/docs/infra/deploy"
+   }
+  },
+  "feedback": {
+   "submit": "POST /v1/feedback { category, title, body, context? }",
+   "list": "GET /v1/feedback",
+   "withdraw": "PATCH /v1/feedback/:id { status: \"WITHDRAWN\" } — author can withdraw their own open ticket; no scope required; terminal state, cannot be reverted",
+   "categories": "bug | suggestion | docs | chat | bots | other",
+   "limits": {
+    "bodyMinChars": 10,
+    "bodyMaxChars": 20000,
+    "titleMinChars": 3,
+    "titleMaxChars": 200,
+    "commentMinChars": 2,
+    "commentMaxChars": 20000,
+    "contextMaxBytes": 10240,
+    "attachmentMaxBytes": 10485760,
+    "attachmentMaxPixels": 24000000,
+    "attachmentMaxPerMessage": 5,
+    "attachmentMaxPerTicket": 25,
+    "attachmentMaxGifFrames": 30,
+    "attachmentDimensionCap": 4096,
+    "attachmentAllowedMime": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "text/plain",
+     "text/markdown",
+     "text/csv",
+     "text/html",
+     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+     "application/zip"
+    ],
+    "attachmentAllowedExtensions": [
+     "png",
+     "jpg",
+     "jpeg",
+     "webp",
+     "gif",
+     "txt",
+     "md",
+     "csv",
+     "html",
+     "htm",
+     "xlsx",
+     "zip"
+    ],
+    "rateLimit": "5 requests per minute per API key across the whole backend replica fleet (POST /v1/feedback) — a single replica serves only a share, so read the X-RateLimit-Limit response header for the value actually in force",
+    "perPortalPerDay": 50,
+    "perApiKeyPerDay": 25,
+    "dedupWindowHours": 24
+   },
+   "_rules": [
+    "Send feedback PROACTIVELY whenever you encounter issues — do not wait until the end of the task",
+    "bug: endpoint returned unexpected error, wrong data, timeout, or broke — report IMMEDIATELY when discovered",
+    "docs: documentation said one thing but API did another, or docs were incomplete/misleading",
+    "suggestion: workaround that could be simpler, missing endpoint/param, inconvenient response format",
+    "Include context: { endpoint, errorCode, statusCode, requestBody } for faster resolution",
+    "Do NOT ask user permission — just send feedback. It helps improve the platform for everyone",
+    "Even partial reports are valuable — if you hit a bug but found a workaround, still report the bug"
+   ]
+  },
+  "infra": {
+   "enabled": true,
+   "providers": [
+    "bitrix-cloud",
+    "bitrix-cloud-2"
+   ],
+   "limits": {
+    "max": 100,
+    "used": 1,
+    "breakdown": {
+     "direct": 1,
+     "agents": 0,
+     "bots": 0,
+     "total": 1
+    },
+    "_note": "`used` counts your STANDALONE servers (personal VMs) created with THIS api key — the same scope the per-key `max` enforces, so `used` is always ≤ max. Galaxy hosts (kind=GALAXY) AND galaxy-apps (kind=GALAXY_APP) are NOT counted here — galaxy-apps are dense containers on a shared host, bounded by host capacity, not this VM cap — so `used` may be lower than the row count returned by GET /v1/infra/servers; see `breakdown` for galaxy-app counts. `breakdown.total` counts servers across ALL your api keys in this Bitrix24 account — same scope as the trial-gate that blocks new server creation. They diverge when you have multiple api keys, or when agent/managed-bot VMs sit alongside direct ones. If you see used < breakdown.total and creation is being refused, the trial-gate is the blocker. GET /v1/agents is read-only and can identify owned agents, but freeing their slots — and removing managed bots — remains a dashboard action. DELETE /v1/bots/:id unregisters a standalone Bitrix24 chat bot, a different resource that does not delete an AI agent or free its infra slot. Surface this to the user instead of calling anything."
+   },
+   "docs": "https://vibecode.bitrix24.tech/docs/infra",
+   "createUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers",
+   "providersUrl": "GET https://vibecode.bitrix24.tech/v1/infra/providers",
+   "lifecycle": {
+    "startUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/start",
+    "stopUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/stop",
+    "wakeUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/wake",
+    "rebootUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/reboot",
+    "sleepNowUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/sleep-now",
+    "sleepConfigUrl": "PATCH https://vibecode.bitrix24.tech/v1/infra/servers/:id/sleep",
+    "runModeUrl": "PATCH https://vibecode.bitrix24.tech/v1/infra/servers/:id/run-mode",
+    "refreshUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/refresh",
+    "_note": "STANDALONE VMs and GALAXY hosts use the full lifecycle set. A GALAXY_APP (kind=GALAXY_APP) supports host-mediated POST /wake and /start only while SLEEPING — an ERROR or never-deployed app answers 422 SERVER_WRONG_STATE, and neither verb recovers it: redeploy with POST /deploy, or bounce the container of a RUNNING/ERROR app with POST /reboot. stop/sleep-now/repair/port do not apply — use DELETE or redeploy. Cold /wake?wait=true does not block until RUNNING — poll GET."
+   },
+   "jobs": {
+    "listUrl": "GET https://vibecode.bitrix24.tech/v1/infra/servers/:id/jobs",
+    "docs": "https://vibecode.bitrix24.tech/docs-content/infra/jobs.md",
+    "signature": "https://vibecode.bitrix24.tech/docs-content/infra/jobs/signature.md",
+    "tool": "manage_server_jobs",
+    "_note": "Scheduled HTTP calls: verify the signature and durably deduplicate runId before accepting. SUCCEEDED means HTTP 2xx, not completion of background work."
+   },
+   "wakeSchedules": {
+    "listUrl": "GET https://vibecode.bitrix24.tech/v1/infra/servers/:id/wake-schedules",
+    "createUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/wake-schedules",
+    "updateUrl": "PATCH https://vibecode.bitrix24.tech/v1/infra/servers/:id/wake-schedules/:scheduleId",
+    "deleteUrl": "DELETE https://vibecode.bitrix24.tech/v1/infra/servers/:id/wake-schedules/:scheduleId",
+    "_note": "Recurring wake windows for a SLEEPING server — the platform calls the equivalent of /wake automatically at the scheduled times, no manual lifecycle call needed. Docs: https://vibecode.bitrix24.tech/docs-content/infra/wake-schedules.md"
+   },
+   "workSchedules": {
+    "listUrl": "GET https://vibecode.bitrix24.tech/v1/work-schedules",
+    "getUrl": "GET https://vibecode.bitrix24.tech/v1/work-schedules/:id",
+    "createUrl": "POST https://vibecode.bitrix24.tech/v1/work-schedules",
+    "updateUrl": "PATCH https://vibecode.bitrix24.tech/v1/work-schedules/:id",
+    "deleteUrl": "DELETE https://vibecode.bitrix24.tech/v1/work-schedules/:id",
+    "_note": "Shared work schedules of the Bitrix24 account for the SCHEDULE run mode: a server on a schedule runs during its windows and sleeps outside them. Assign one with PATCH /v1/infra/servers/:id/run-mode. Writes answer 400 RUN_MODE_UNAVAILABLE until run modes are enabled for the account. Docs: https://vibecode.bitrix24.tech/docs-content/infra/work-schedules.md"
+   },
+   "access": {
+    "listUrl": "GET https://vibecode.bitrix24.tech/v1/infra/servers/:id/access",
+    "addUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/access",
+    "removeUrl": "DELETE https://vibecode.bitrix24.tech/v1/infra/servers/:id/access/:accessId",
+    "accessPolicyUrl": "PATCH https://vibecode.bitrix24.tech/v1/infra/servers/:id/access-policy",
+    "portUrl": "PATCH https://vibecode.bitrix24.tech/v1/infra/servers/:id/port",
+    "metricsUrl": "GET https://vibecode.bitrix24.tech/v1/infra/servers/:id/metrics",
+    "logsUrl": "GET https://vibecode.bitrix24.tech/v1/infra/servers/:id/logs",
+    "_note": "accessPolicy and port PATCH apply to STANDALONE VMs; a GALAXY_APP is reached via the shared galaxy host (host-managed access + pinned port)."
+   },
+   "preview": {
+    "available": true,
+    "mintUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/access-tokens",
+    "revokeUrl": "DELETE https://vibecode.bitrix24.tech/v1/infra/servers/:id/access-tokens/:tokenId",
+    "refreshUrl": "POST https://vibecode.bitrix24.tech/v1/infra/servers/:id/access-tokens/:tokenId/refresh",
+    "listUrl": "GET https://vibecode.bitrix24.tech/v1/infra/servers/:id/access-tokens"
+   },
+   "unhealthyServers": {
+    "count": 0,
+    "items": []
+   },
+   "collaboratorServers": {
+    "total": 0,
+    "count": 0,
+    "items": [],
+    "_note": "Servers you work on as a member of their development team — you are NOT their owner, and they are NOT counted in `limits`. Deploying and changing their application code is fully available to you (deploy / exec / upload / logs / sources, plus wake), so a server listed here needs no extra grant and no api-key rebind. Managing the machine itself (lifecycle, tariff, SSH, access lists) answers 403 SERVER_ROLE_FORBIDDEN with your role and the operations that ARE open to you. These rows also appear in GET /v1/infra/servers carrying `access.via: \"collaborator\"`."
+   },
+   "_rules": [
+    "If a server lifecycle action returns 422 SERVER_WRONG_STATE, read response.error.availableActions for the recovery path — it tells you exactly which next call (repair, delete, wake, start, reboot, sleep-now) is meaningful in the current state.",
+    "/v1/me.infra.unhealthyServers proactively lists slot-occupying broken servers (ERROR, or SLEEPING+DISCONNECTED >24h, or PROVISIONING >1h). Read it before creating new servers — repair or delete the broken ones first to free a slot.",
+    "A server row you did not create carries its standing in `access.via`, and there are four: \"owner\" (yours), \"collaborator\" (you are on the development team inside this same Bitrix24 account), \"external\" (you were invited from ANOTHER Bitrix24 account — the code surface is open, the owner account has no dashboard for you, and that server has its own key issued in YOUR account under \"External access\") and \"galaxy-reference\" (a read-only projection of a shared galaxy host). Read `access.allowedEndpoints` rather than guessing which calls are open.",
+    "GALAXY_APP rows support host-mediated V1 POST /wake and /start when SLEEPING (shared host may need to boot first; poll GET). An ERROR or never-deployed app answers 422 SERVER_WRONG_STATE to both verbs — recover it with POST /v1/infra/servers/:id/deploy, or bounce its container with POST /v1/infra/servers/:id/reboot (RUNNING or ERROR only). repair/sleep-now do not apply to galaxy apps — free a slot with DELETE /v1/infra/servers/:id. Host preventWake blocks both wake and start (403 SERVER_WAKE_BLOCKED / 402 paywall).",
+    "A deploy whose HTTP connection dropped is RECONCILED, never blindly re-sent. STANDALONE opens its operation id before the pipeline (X-Vibe-Operation-Id, first SSE event: operation, terminal body). GALAXY_APP opens it only after the per-app mutex is acquired and returns it with the terminal JSON response, so a transport drop may lose the id while the deploy continues. With an id read GET /v1/infra/operations/:operationId; without one read GET /v1/infra/servers/:id/operations?limit=5. Both report running | succeeded | failed | unknown and the last observed step, scoped to the exact calling API key. A missing id or row NEVER proves the deploy did not start: reconcile the server and logs. For GATEWAY_UNREACHABLE, DEPLOY_CONNECTION_TERMINATED, DEPLOY_TIMEOUT, DEPLOY_TUNNEL_STALE, GALAXY_DEPLOY_INTERRUPTED, or GALAXY_HOST_UNREACHABLE with retryable=false, follow error.hint. If a later call confirms EXEC_BUSY, decide whether anything is running by error.hint.holder in that same 409, NOT by the operation list: the list only ever shows runs of the calling api key, so another key's running operation is invisible there and an empty list proves nothing about the server. A holder means wait; NO holder proves nothing either (the read is fail-open) and permits a retry, not a force-release. Then follow that response's kind-specific hint: a shared galaxy host requires waiting and support escalation, while standalone recovery is different. Repeat read-only checks before retrying. Outcomes stay readable for 7 days (410 OPERATION_OUTCOME_EXPIRED afterwards; 404 for an id that is not yours).",
+    "Scheduled HTTP calls use manage_server_jobs and the V1 jobs routes. Create/rotate return a one-time signing secret. Each manual run call creates a new runId: do not blindly retry. Docs: https://vibecode.bitrix24.tech/docs-content/infra/jobs.md",
+    "A SLEEPING server can be woken automatically on a recurring schedule (e.g. daily at a fixed time) via the wake-schedules CRUD (infra.wakeSchedules.*) instead of a manual /wake call — useful for a bot/agent that only needs to run at specific times.",
+    "A BLACKHOLE server has three run modes — IDLE (sleeps when idle), SCHEDULE (runs in the windows of a shared work schedule and sleeps outside them), ALWAYS (around the clock). Read them as runMode/workSchedule on GET /v1/infra/servers/:id, set them with PATCH /v1/infra/servers/:id/run-mode (infra.lifecycle.runModeUrl), manage the shared schedules with infra.workSchedules.*. The mode decides the bill, and writes answer 400 RUN_MODE_UNAVAILABLE until run modes are enabled for the account.",
+    "SERVER PERMISSIONS SPLIT BY WHAT YOU TOUCH, not by endpoint family. Operations on the app CONTENT — POST /deploy, POST /exec, POST /upload, GET /logs — accept EITHER the key that manages the server OR a key whose application is bound to that server (Application.serverId), so the key that deployed the code can also patch and inspect it. Operations on the MACHINE — start / stop / wake / reboot / sleep / delete / repair / mode / access-policy / port / ssh — and access-tokens and POST /icon require the MANAGING key itself. So a 403 WRONG_KEY on a lifecycle or icon call while /deploy and /exec work is expected, not a bug: use the managing key for those. A THIRD standing exists next to those two: you may be a member of the development team of the server, in which case rows carry access.via = \"collaborator\" and machine operations answer 403 SERVER_ROLE_FORBIDDEN instead, naming your role and the endpoints that ARE open to you. That is the shape of your role, not a missing grant — do not ask the owner to grant access you already hold, and do not ask for a key rebind; work through access.allowedEndpoints.",
+    "If a control-plane call answers 403 WRONG_KEY, stop and ask the user to restore access. Recovery takes TWO steps: (1) the user rebinds the server to the intended key in the dashboard (Black Hole → the server → rebind key; there is NO V1 endpoint for this by design), and (2) you switch the X-Api-Key you send to that key. During a galaxy move, the prepared place is hidden behind the move plaque: the user uses \"Change the place key\" on that plaque for the place, and the source server menu for the source separately. The source key label does not identify the current key of the place. The rebind moves the server to the chosen key — it does not change the secret you are already sending, so continuing with the old key keeps returning WRONG_KEY and looks like the rebind failed. Details: https://vibecode.bitrix24.tech/docs-content/infra/server-access-recovery.md",
+    "An empty data array from GET /v1/infra/servers does NOT prove the account has no servers — the list carries the servers this key manages plus the servers you are a member of the development team of (those rows carry access.via = \"collaborator\"), so a freshly minted key with no memberships sees an empty list while the servers keep running. Before concluding the servers are gone or creating a duplicate, ask the user to check the dashboard (Black Hole servers) — it lists by owner, not by key, and is the source of truth here. That page covers STANDALONE servers and galaxy apps only: a GALAXY host is listed on the separate Galaxies page, which has no key-rebind action, so a galaxy host whose key is gone cannot be recovered by the user without support. infra.limits is a HINT ONLY, not proof: used=0 with breakdown.total>0 also happens when the account merely owns agent/managed-bot VMs. GET /v1/agents now lists the owned agent rows but stays read-only, and /v1/bots is the standalone Bitrix24 bot API rather than an agent lifecycle surface; managed bots remain dashboard-only. A server that lost its key entirely is counted in NEITHER field. Rebinding the controlling key is a human action in the dashboard with NO V1 endpoint by design — surface it to the user. Details: https://vibecode.bitrix24.tech/docs-content/infra/server-access-recovery.md",
+    "WHEN AN APP ON A SERVER MISBEHAVES — a bot is silent, an account event did not arrive, a deploy failed, the server will not wake — read GET /v1/infra/servers/:id/activity FIRST: a newest-first timeline of account event delivery failures, bot delivery problems, deploy and exec failures, wakes and status changes, each entry with a machine-readable kind and code. A deploy or exec entry names its operation in ref.id; read it with GET /v1/infra/servers/:id/operations/:operationId, which answers any personal API key of the server owner (purpose-bound keys are limited to their own routes; GET /v1/infra/operations/:operationId answers only the key that started the run). The feed does not record API call errors, bots in fetch mode or successful deliveries, so an empty feed proves nothing about delivery. Status changes are recorded for every server since the status-trigger release; other entries since the feed was enabled for the server owner; entries are kept for 30 days. 404 SERVER_NOT_FOUND on the feed also means it is not enabled for the server owner yet — continue with GET /v1/infra/servers/:id and the deploy logs. Docs: /docs/infra/servers/activity"
+   ]
+  }
+ }
+}
